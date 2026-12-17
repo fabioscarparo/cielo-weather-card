@@ -98,6 +98,15 @@ function editorSchema(hass, config) {
             { name: "parallax", selector: { boolean: {} } },
           ],
         },
+        {
+          type: "grid",
+          name: "",
+          schema: [
+            { name: "text_color", selector: { text: {} } },
+            { name: "secondary_text_color", selector: { text: {} } },
+            { name: "overlay_text_color", selector: { text: {} } },
+          ],
+        },
       ],
     },
   ];

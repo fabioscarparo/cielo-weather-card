@@ -116,6 +116,9 @@ entity: weather.home
 | `quality` | `auto` | Rendering tier: `auto`, `low`, `medium`, `high`, or `cinema` (WebGL 2 volumetric clouds and light shafts). |
 | `animations` | `true` | Set to `false` for static minute-by-minute frames. |
 | `parallax` | `true` | Subtle landscape depth shift following the pointer. |
+| `text_color` | Theme | CSS color (e.g. `#ffffff`, `rgb(255, 255, 255)`) for forecast text below the sky. Leave unset to follow your Home Assistant theme. |
+| `secondary_text_color` | Theme | CSS color for labels, hour ticks, and low temperatures. Leave unset to follow your theme. |
+| `overlay_text_color` | Theme | CSS color for the title, temperature, and metric badges over the sky. Leave unset for the default. |
 
 ### Complete example
 

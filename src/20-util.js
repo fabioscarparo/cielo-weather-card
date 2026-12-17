@@ -11,6 +11,20 @@ const smooth = (e0, e1, x) => {
 };
 const NO_VALUE = new Set(["unavailable", "unknown", ""]);
 
+// Validate a user-configured CSS color (text_color etc.) before it is applied
+// as a custom property. Accepts hex, rgb()/rgba()/hsl()/hsla(), var(--name),
+// and plain named colors; anything else (including CSS injection attempts
+// with semicolons or braces) is rejected so the theme color stays in effect.
+function cssColor(value) {
+  if (typeof value !== "string") return undefined;
+  const v = value.trim();
+  if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)) return v;
+  if (/^(?:rgb|rgba|hsl|hsla)\([0-9.,%\s/]+\)$/i.test(v)) return v;
+  if (/^var\(--[a-z0-9-]+\)$/i.test(v)) return v;
+  if (/^[a-z]+$/i.test(v)) return v;
+  return undefined;
+}
+
 const num = (v) => {
   if (v === null || v === undefined || v === "") return undefined;
   const n = Number(v);

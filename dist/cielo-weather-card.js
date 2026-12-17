@@ -112,6 +112,12 @@ const STRINGS = {
     editor_quality: "Render quality",
     editor_animations: "Animations",
     editor_parallax: "Pointer parallax",
+    editor_text_color: "Text color",
+    editor_secondary_text_color: "Secondary text color",
+    editor_overlay_text_color: "Sky overlay text color",
+    helper_text_color: "Optional CSS color (e.g. #ffffff) for forecast text. Leave blank to follow your theme.",
+    helper_secondary_text_color: "Optional CSS color for labels and low temperatures. Leave blank to follow your theme.",
+    helper_overlay_text_color: "Optional CSS color for the title and temperature over the sky. Leave blank for the default.",
     section_content: "Forecast & metrics",
     section_sky: "Sky & atmosphere",
     scenery_mountains: "Mountains",
@@ -734,6 +740,20 @@ const smooth = (e0, e1, x) => {
   return k * k * (3 - 2 * k);
 };
 const NO_VALUE = new Set(["unavailable", "unknown", ""]);
+
+// Validate a user-configured CSS color (text_color etc.) before it is applied
+// as a custom property. Accepts hex, rgb()/rgba()/hsl()/hsla(), var(--name),
+// and plain named colors; anything else (including CSS injection attempts
+// with semicolons or braces) is rejected so the theme color stays in effect.
+function cssColor(value) {
+  if (typeof value !== "string") return undefined;
+  const v = value.trim();
+  if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)) return v;
+  if (/^(?:rgb|rgba|hsl|hsla)\([0-9.,%\s/]+\)$/i.test(v)) return v;
+  if (/^var\(--[a-z0-9-]+\)$/i.test(v)) return v;
+  if (/^[a-z]+$/i.test(v)) return v;
+  return undefined;
+}
 
 const num = (v) => {
   if (v === null || v === undefined || v === "") return undefined;
@@ -3026,7 +3046,7 @@ ha-card { position: relative; overflow: hidden; height: 100%; box-sizing: border
   container-type: inline-size;
   display: flex; flex-direction: column;
   font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);
-  color: var(--primary-text-color);
+  color: var(--cw-text-color, var(--primary-text-color));
   -webkit-font-smoothing: antialiased;
 }
 [hidden] { display: none !important; }
@@ -3041,7 +3061,7 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   position: absolute; top: 0; right: 0; bottom: 0; left: 0; box-sizing: border-box;
   padding: var(--ha-space-4, 16px) var(--ha-space-4, 16px) calc(var(--cw-ground) + 12px);
   display: flex; flex-direction: column; gap: var(--ha-space-1, 4px);
-  color: var(--text-primary-color, #fff);
+  color: var(--cw-overlay-text-color, var(--text-primary-color, #fff));
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 16px rgba(0, 0, 0, 0.2);
   pointer-events: none;
 }
@@ -3062,10 +3082,10 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.22);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   font-size: var(--ha-font-size-s, 12px); font-weight: var(--ha-font-weight-medium, 500); text-shadow: none;
-  color: var(--text-primary-color, #fff);
+  color: var(--cw-overlay-text-color, var(--text-primary-color, #fff));
 }
 .now-btn .mi { stroke: currentColor; width: 16px; height: 16px; }
-.now-btn:focus-visible { outline: 2px solid var(--text-primary-color, #fff); outline-offset: 2px; }
+.now-btn:focus-visible { outline: 2px solid var(--cw-overlay-text-color, var(--text-primary-color, #fff)); outline-offset: 2px; }
 
 /* Metric strip anchored over the foreground horizon */
 .metrics {
@@ -3094,39 +3114,39 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   background: rgba(0, 0, 0, 0.26);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
-  color: var(--text-primary-color, #fff);
+  color: var(--cw-overlay-text-color, var(--text-primary-color, #fff));
 }
 .chip .mi { stroke: currentColor; opacity: 0.85; }
 .chip .cl, .chip .cv { color: inherit; }
 .chip .cl { opacity: 0.78; }
 .chip .arrow { fill: currentColor; }
-.mi { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--secondary-text-color); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mi { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--cw-secondary-text-color, var(--secondary-text-color)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ct { display: flex; flex-direction: column; gap: 2px; }
-.cl { font-size: var(--ha-font-size-xs, 10px); font-weight: var(--ha-font-weight-medium, 500); line-height: 10px; letter-spacing: 0.1px; color: var(--secondary-text-color); white-space: nowrap; }
-.cv { display: flex; align-items: center; gap: 3px; font-size: var(--ha-font-size-s, 12px); font-weight: var(--ha-font-weight-medium, 500); line-height: 1.2; color: var(--primary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.arrow { width: 12px; height: 12px; fill: var(--primary-text-color); transition: transform 300ms ease; }
+.cl { font-size: var(--ha-font-size-xs, 10px); font-weight: var(--ha-font-weight-medium, 500); line-height: 10px; letter-spacing: 0.1px; color: var(--cw-secondary-text-color, var(--secondary-text-color)); white-space: nowrap; }
+.cv { display: flex; align-items: center; gap: 3px; font-size: var(--ha-font-size-s, 12px); font-weight: var(--ha-font-weight-medium, 500); line-height: 1.2; color: var(--cw-text-color, var(--primary-text-color)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.arrow { width: 12px; height: 12px; fill: var(--cw-text-color, var(--primary-text-color)); transition: transform 300ms ease; }
 
 /* Hourly forecast graph */
 .hourly { padding-top: var(--ha-space-2, 8px); }
 .graph { position: relative; touch-action: pan-y; cursor: crosshair; outline: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: var(--ha-border-radius-lg, 12px); }
 .graph:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }
 .graph-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; }
-.graph-empty { padding: var(--ha-space-6, 24px) var(--ha-space-4, 16px); text-align: center; font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
-.night { fill: var(--primary-text-color); opacity: 0.045; }
+.graph-empty { padding: var(--ha-space-6, 24px) var(--ha-space-4, 16px); text-align: center; font-size: var(--ha-font-size-s, 12px); color: var(--cw-secondary-text-color, var(--secondary-text-color)); }
+.night { fill: var(--cw-text-color, var(--primary-text-color)); opacity: 0.045; }
 .bar { fill: var(--blue-color, #2196f3); opacity: 0.45; }
 .baseline { stroke: var(--divider-color, rgba(0, 0, 0, 0.12)); stroke-width: 1; }
 .area { opacity: 0.22; }
 .curve { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.tl { font-size: 11px; font-weight: 500; fill: var(--primary-text-color); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.hl { font-size: 11px; fill: var(--secondary-text-color); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.hl.first { font-weight: 500; fill: var(--primary-text-color); }
-.hl.sun { font-weight: 500; fill: var(--primary-text-color); }
+.tl { font-size: 11px; font-weight: 500; fill: var(--cw-text-color, var(--primary-text-color)); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.hl { font-size: 11px; fill: var(--cw-secondary-text-color, var(--secondary-text-color)); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.hl.first { font-weight: 500; fill: var(--cw-text-color, var(--primary-text-color)); }
+.hl.sun { font-weight: 500; fill: var(--cw-text-color, var(--primary-text-color)); }
 .pl { font-size: 9.5px; font-weight: 500; fill: var(--blue-color, #2196f3); text-anchor: middle; }
 .sunmark path { fill: none; stroke: var(--amber-color, #ffc107); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.nowdot { fill: var(--ha-card-background, var(--card-background-color, #fff)); stroke: var(--primary-text-color); stroke-width: 2; }
-.cursor line { stroke: var(--primary-text-color); stroke-width: 1; opacity: 0.4; stroke-dasharray: 3 3; }
+.nowdot { fill: var(--ha-card-background, var(--card-background-color, #fff)); stroke: var(--cw-text-color, var(--primary-text-color)); stroke-width: 2; }
+.cursor line { stroke: var(--cw-text-color, var(--primary-text-color)); stroke-width: 1; opacity: 0.4; stroke-dasharray: 3 3; }
 .cdot { fill: var(--ha-card-background, var(--card-background-color, #fff)); stroke-width: 3; }
-.cpill rect { fill: var(--primary-text-color); }
+.cpill rect { fill: var(--cw-text-color, var(--primary-text-color)); }
 .cpill text { fill: var(--ha-card-background, var(--card-background-color, #fff)); font-size: 11px; font-weight: 500; text-anchor: middle; font-variant-numeric: tabular-nums; }
 
 /* Daily forecast strip */
@@ -3138,20 +3158,20 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
 .day.sel::before { opacity: 0.12; }
 .day:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-color); }
 .day > * { position: relative; }
-.dn { font-size: var(--ha-font-size-s, 12px); font-weight: var(--ha-font-weight-medium, 500); color: var(--secondary-text-color); white-space: nowrap; }
-.day.sel .dn { color: var(--primary-text-color); }
+.dn { font-size: var(--ha-font-size-s, 12px); font-weight: var(--ha-font-weight-medium, 500); color: var(--cw-secondary-text-color, var(--secondary-text-color)); white-space: nowrap; }
+.day.sel .dn { color: var(--cw-text-color, var(--primary-text-color)); }
 .dp { min-height: 12px; font-size: var(--ha-font-size-xs, 10px); font-weight: var(--ha-font-weight-medium, 500); line-height: 12px; color: var(--blue-color, #2196f3); }
 .dh { font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-medium, 500); font-variant-numeric: tabular-nums; }
-.dl { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.dl { font-size: var(--ha-font-size-s, 12px); color: var(--cw-secondary-text-color, var(--secondary-text-color)); font-variant-numeric: tabular-nums; }
 .track { position: relative; width: 6px; height: 52px; margin: 3px 0; border-radius: var(--ha-border-radius-pill, 9999px); }
 .track::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; background: var(--disabled-color, #bdbdbd); opacity: 0.25; }
 .fill { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; }
-.tdot { position: absolute; left: 50%; width: 10px; height: 10px; margin: 0 0 -5px -5px; box-sizing: border-box; border-radius: 50%; background: var(--primary-text-color); border: 2px solid var(--ha-card-background, var(--card-background-color, #fff)); }
+.tdot { position: absolute; left: 50%; width: 10px; height: 10px; margin: 0 0 -5px -5px; box-sizing: border-box; border-radius: 50%; background: var(--cw-text-color, var(--primary-text-color)); border: 2px solid var(--ha-card-background, var(--card-background-color, #fff)); }
 
 /* Weather icon palette and CSS animations */
 .wi { display: block; overflow: visible; }
 .wi .plate { fill: var(--ha-card-background, var(--card-background-color, #fff)); }
-.wi .cloud { color: var(--secondary-text-color); }
+.wi .cloud { color: var(--cw-secondary-text-color, var(--secondary-text-color)); }
 .wi .cloud .body { fill: currentColor; fill-opacity: 0.14; stroke: currentColor; stroke-width: 2.6; stroke-linejoin: round; }
 .wi .cloud.back { opacity: 0.65; }
 .wi .sun { color: var(--amber-color, #ffc107); }
@@ -3164,7 +3184,7 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
 .wi .flake { fill: var(--light-blue-color, #03a9f4); }
 .wi .hailstone { fill: var(--cyan-color, #00bcd4); fill-opacity: 0.35; stroke: var(--cyan-color, #00bcd4); stroke-width: 1.6; }
 .wi .bolt { fill: var(--amber-color, #ffc107); stroke: var(--amber-color, #ffc107); stroke-width: 1; stroke-linejoin: round; }
-.wi .fogl line { stroke: var(--secondary-text-color); stroke-width: 2.6; stroke-linecap: round; }
+.wi .fogl line { stroke: var(--cw-secondary-text-color, var(--secondary-text-color)); stroke-width: 2.6; stroke-linecap: round; }
 .wi .wind path { fill: none; stroke: var(--teal-color, #009688); stroke-width: 2.6; stroke-linecap: round; }
 .wi .warn path, .wi .warn line { fill: none; stroke: var(--error-color, #db4437); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .wi .warn circle { fill: var(--error-color, #db4437); }
@@ -3852,6 +3872,11 @@ class CieloWeatherCard extends HTMLElement {
     this._els.card.style.setProperty("--cw-sky-height", `${height}px`);
     this._els.card.style.setProperty("--cw-ground", `${this._ground}px`);
     this._els.card.style.setProperty("--cw-overlay-h", `${overlayH}px`);
+    for (const [key, prop] of [["text_color", "--cw-text-color"], ["secondary_text_color", "--cw-secondary-text-color"], ["overlay_text_color", "--cw-overlay-text-color"]]) {
+      const color = cssColor(c[key]);
+      if (color) this._els.card.style.setProperty(prop, color);
+      else this._els.card.style.removeProperty(prop);
+    }
     this._kioskGround = null;
     this._kioskSkyFree = null;
     this._els.metrics.hidden = !c.show_metrics;
@@ -4713,7 +4738,7 @@ class CieloWeatherCard extends HTMLElement {
     ce.g.setAttribute("transform", `translate(${x.toFixed(1)} 0)`);
     ce.dot.setAttribute("cy", gr.yAt(x).toFixed(1));
     const tempC = toCelsius(f.v.temp, this._model.units.temp);
-    ce.dot.style.stroke = tempC === undefined ? "var(--primary-text-color)" : tempColorVar(tempC);
+    ce.dot.style.stroke = tempC === undefined ? "var(--cw-text-color, var(--primary-text-color))" : tempColorVar(tempC);
     const isDaySlot = this._win.mode === "daily" || f.kind === "day" || f.v.dailyOnly;
     const pillLabel = isDaySlot ? this._dayName(f.key, f.v.t ?? f.t, "short") : formatHour(f.v.t, hass);
     ce.text.textContent = pillLabel;
@@ -5287,6 +5312,15 @@ function editorSchema(hass, config) {
           schema: [
             { name: "animations", selector: { boolean: {} } },
             { name: "parallax", selector: { boolean: {} } },
+          ],
+        },
+        {
+          type: "grid",
+          name: "",
+          schema: [
+            { name: "text_color", selector: { text: {} } },
+            { name: "secondary_text_color", selector: { text: {} } },
+            { name: "overlay_text_color", selector: { text: {} } },
           ],
         },
       ],
