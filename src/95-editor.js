@@ -41,6 +41,7 @@ function extrasFromForm(form, previous) {
 function editorSchema(hass, config) {
   const kiosk = config?.layout === "kiosk";
   const showClock = config?.show_clock !== undefined ? Boolean(config.show_clock) : kiosk;
+  const showExtras = kiosk && config?.weather_position !== "top";
   const opt = (prefix, values) => values.map((value) => ({ value, label: t(hass, `${prefix}_${value}`) }));
   // Reuse the shared "Automatic" label.
   const autoOption = { value: "auto", label: t(hass, "quality_auto") };
@@ -159,7 +160,7 @@ function editorSchema(hass, config) {
         },
       ],
     },
-    ...(kiosk
+    ...(showExtras
       ? [
           {
             name: "extra_entities",
@@ -256,11 +257,12 @@ class CieloWeatherCardEditor extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    // Rebuild the ha-form schema whenever the language, layout, clock visibility, or extra entities change.
+    // Rebuild the ha-form schema whenever the language, layout, clock/extra visibility, or extra entities change.
     const kiosk = this._config.layout === "kiosk";
     const showClock = this._config.show_clock !== undefined ? Boolean(this._config.show_clock) : kiosk;
+    const showExtras = kiosk && this._config.weather_position !== "top";
     const extras = extrasToForm(this._config.extra_entities);
-    const key = `${langOf(this._hass)}|${kiosk}|${showClock}|${extras.extra_ids}`;
+    const key = `${langOf(this._hass)}|${kiosk}|${showClock}|${showExtras}|${extras.extra_ids}`;
     if (this._schemaKey !== key) {
       this._schema = editorSchema(this._hass, this._config);
       this._schemaKey = key;
