@@ -11,6 +11,7 @@ const EDITOR_TYPE = "cielo-weather-card-editor";
 const CLOCK_SIZES = ["small", "medium", "large", "xlarge"];
 const CLOCK_STYLES = ["minimal", "stack", "flip", "analog"];
 const WEATHER_POSITIONS = ["bottom", "top"];
+const TIME_FORMATS = ["auto", "12h", "24h"];
 
 // show_clock is intentionally omitted from DEFAULTS because its default depends on layout
 // (true in kiosk wall panels, false in standard dashboard cards).
@@ -34,6 +35,8 @@ const DEFAULTS = {
   clock_size: "medium",
   swap_clock: false,
   weather_position: "bottom",
+  language: "auto",
+  time_format: "auto",
 };
 
 const METRIC_KEYS = [
@@ -185,6 +188,8 @@ const STRINGS = {
     weather_position_bottom: "Bottom",
     weather_position_top: "Top right",
     helper_layout: "Wall panel turns a Panel view into a full-screen living sky with a large clock and translucent forecast.",
+    editor_language: "Language",
+    editor_time_format: "Time format",
   },
   it: {
     now: "Adesso",
@@ -297,6 +302,8 @@ const STRINGS = {
     weather_position_bottom: "In basso",
     weather_position_top: "In alto a destra",
     helper_layout: "Pannello a parete trasforma una vista Pannello in un display a tutto schermo con cielo vivo, grande orologio e previsioni.",
+    editor_language: "Lingua",
+    editor_time_format: "Formato ora",
   },
   de: {
     now: "Jetzt",
@@ -409,6 +416,8 @@ const STRINGS = {
     weather_position_bottom: "Unten",
     weather_position_top: "Oben rechts",
     helper_layout: "Wandpanel verwandelt eine Panel-Ansicht in ein Vollbild-Display mit lebendigem Himmel, großer Uhr und Vorhersage.",
+    editor_language: "Sprache",
+    editor_time_format: "Zeitformat",
   },
   fr: {
     now: "Maintenant",
@@ -521,6 +530,8 @@ const STRINGS = {
     weather_position_bottom: "En bas",
     weather_position_top: "En haut à droite",
     helper_layout: "Panneau mural transforme une vue panneau en écran complet avec ciel vivant, grande horloge et prévisions translucides.",
+    editor_language: "Langue",
+    editor_time_format: "Format de l'heure",
   },
   es: {
     now: "Ahora",
@@ -633,6 +644,8 @@ const STRINGS = {
     weather_position_bottom: "Abajo",
     weather_position_top: "Arriba a la derecha",
     helper_layout: "Panel de pared convierte una vista de panel en una pantalla completa con cielo vivo, reloj grande y previsión translúcida.",
+    editor_language: "Idioma",
+    editor_time_format: "Formato de hora",
   },
   cs: {
     now: "Teď",
@@ -745,6 +758,8 @@ const STRINGS = {
     weather_position_bottom: "Dole",
     weather_position_top: "Vpravo nahoře",
     helper_layout: "Nástěnný panel promění zobrazení typu Panel v celoobrazovkovou živou oblohu s velkými hodinami a průsvitnou předpovědí.",
+    editor_language: "Jazyk",
+    editor_time_format: "Formát času",
   },
   nb: {
     now: "Nå",
@@ -857,6 +872,8 @@ const STRINGS = {
     weather_position_bottom: "Nederst",
     weather_position_top: "Øverst til høyre",
     helper_layout: "Veggpanel gjør en panelvisning om til en fullskjerm med levende himmel, stor klokke og gjennomsiktig prognose.",
+    editor_language: "Språk",
+    editor_time_format: "Tidsformat",
   },
   sv: {
     now: "Nu",
@@ -969,6 +986,8 @@ const STRINGS = {
     weather_position_bottom: "Nederst",
     weather_position_top: "Uppe till höger",
     helper_layout: "Väggpanel förvandlar en panelvy till en levande helskärmshimmel med stor klocka och genomskinlig prognos.",
+    editor_language: "Språk",
+    editor_time_format: "Tidsformat",
   },
   bg: {
     now: "Сега",
@@ -1081,6 +1100,8 @@ const STRINGS = {
     weather_position_bottom: "Долу",
     weather_position_top: "Горе вдясно",
     helper_layout: "Стенният панел превръща изгледа тип „Панел“ в живо небе на цял екран с голям часовник и полупрозрачна прогноза.",
+    editor_language: "Език",
+    editor_time_format: "Формат на часа",
   },
   hu: {
     now: "Most",
@@ -1193,6 +1214,8 @@ const STRINGS = {
     weather_position_bottom: "Lent",
     weather_position_top: "Fent jobbra",
     helper_layout: "A fali kijelző a panelnézetet teljes képernyős, animált égbolttá alakítja nagy órával és áttetsző előrejelzési szekcióval.",
+    editor_language: "Nyelv",
+    editor_time_format: "Időformátum",
   },
   pl: {
     now: "Teraz",
@@ -1305,6 +1328,8 @@ const STRINGS = {
     weather_position_bottom: "Na dole",
     weather_position_top: "U góry po prawej",
     helper_layout: "W układzie „Panel ścienny” widok typu „Panel” wyświetla na całym ekranie animowane niebo, duży zegar i prognozę pogody na półprzezroczystym tle.",
+    editor_language: "Język",
+    editor_time_format: "Format czasu",
   },
   nl: {
     now: "Nu",
@@ -1417,6 +1442,8 @@ const STRINGS = {
     weather_position_bottom: "Onderaan",
     weather_position_top: "Rechtsboven",
     helper_layout: "Wandpaneel maakt van een paneelweergave een schermvullend display met levende lucht, grote klok en doorschijnende verwachting.",
+    editor_language: "Taal",
+    editor_time_format: "Tijdnotatie",
   },
   da: {
     now: "Nu",
@@ -1529,6 +1556,8 @@ const STRINGS = {
     weather_position_bottom: "Nederst",
     weather_position_top: "Øverst til højre",
     helper_layout: "Vægpanel gør en panelvisning til en fuldskærm med levende himmel, stort ur og gennemsigtig prognose.",
+    editor_language: "Sprog",
+    editor_time_format: "Tidsformat",
   },
   he: {
     now: "עכשיו",
@@ -1641,6 +1670,8 @@ const STRINGS = {
     weather_position_bottom: "למטה",
     weather_position_top: "למעלה משמאל",
     helper_layout: "פאנל קיר הופך תצוגת פאנל למסך מלא עם שמיים חיים, שעון גדול ותחזית שקופה למחצה.",
+    editor_language: "שפה",
+    editor_time_format: "פורמט זמן"
   },
   pt: {
     now: "Agora",
@@ -1753,6 +1784,8 @@ const STRINGS = {
     weather_position_bottom: "Em baixo",
     weather_position_top: "Em cima à direita",
     helper_layout: "O painel de parede transforma uma vista Painel num céu vivo em ecrã inteiro, com um relógio grande e uma previsão translúcida.",
+    editor_language: "Idioma",
+    editor_time_format: "Formato da hora",
   },
   th: {
     now: "ตอนนี้",
@@ -1865,6 +1898,8 @@ const STRINGS = {
     weather_position_bottom: "ด้านล่าง",
     weather_position_top: "ด้านบนขวา",
     helper_layout: "แผงติดผนังเปลี่ยนมุมมองแบบแผงให้เป็นท้องฟ้ามีชีวิตแบบเต็มจอ พร้อมนาฬิกาขนาดใหญ่และพยากรณ์แบบโปร่งแสง",
+    editor_language: "ภาษา",
+    editor_time_format: "รูปแบบเวลา",
   },
   el: {
     now: "Τώρα",
@@ -1977,6 +2012,8 @@ const STRINGS = {
     weather_position_bottom: "Κάτω",
     weather_position_top: "Πάνω δεξιά",
     helper_layout: "Το πάνελ τοίχου μετατρέπει μια προβολή πάνελ σε προβολή πλήρους οθόνης με ζωντανό ουρανό, μεγάλο ρολόι και ημιδιαφανή πρόβλεψη.",
+    editor_language: "Γλώσσα",
+    editor_time_format: "Μορφή ώρας",
   },
 };
 
@@ -2001,10 +2038,45 @@ const CARDINAL_LETTERS = {
   el: { N: "Β", E: "Α", S: "Ν", W: "Δ" },
 };
 
-function langOf(hass) {
+// Native language names for the editor's language picker; must cover every key of STRINGS.
+const LANGUAGE_NAMES = {
+  en: "English",
+  it: "Italiano",
+  de: "Deutsch",
+  fr: "Français",
+  es: "Español",
+  cs: "Čeština",
+  nb: "Norsk bokmål",
+  sv: "Svenska",
+  bg: "Български",
+  hu: "Magyar",
+  pl: "Polski",
+  nl: "Nederlands",
+  da: "Dansk",
+  he: "עברית",
+  pt: "Português",
+  th: "ไทย",
+  el: "Ελληνικά",
+};
+
+// Languages written right to left.
+const RTL_LANGUAGES = new Set(["he"]);
+
+// Base language code (for example, "en" from "en-GB") of the current Home Assistant object.
+function baseLang(hass) {
   const raw = hass?.locale?.language || hass?.language || "en";
-  const base = String(raw).toLowerCase().split(/[-_]/)[0];
+  return String(raw).toLowerCase().split(/[-_]/)[0];
+}
+
+function langOf(hass) {
+  const base = baseLang(hass);
   return STRINGS[base] ? base : "en";
+}
+
+// Validate the card's language setting: Can be a supported language code, or "auto" to use the Home Assistant language.
+function normalizeLanguage(value) {
+  const base = String(value ?? "auto").trim().toLowerCase().split(/[-_]/)[0];
+  return Object.prototype.hasOwnProperty.call(STRINGS, base) ? base : "auto";
 }
 
 function t(hass, key, vars) {
@@ -2013,6 +2085,21 @@ function t(hass, key, vars) {
   if (s === undefined) return vars === null ? undefined : key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
   return s;
+}
+
+function localizedHass(hass, config) {
+  if (!hass) return hass;
+  const lang = config?.language && config.language !== "auto" ? config.language : null;
+  const tf = config?.time_format === "12h" ? "12" : config?.time_format === "24h" ? "24" : null;
+  if (!lang && !tf) return hass;
+  const locale = { ...hass.locale };
+  if (lang) {
+    locale.language = lang;
+    // "system" would normally format the dates in the browser's language instead of the chosen one.
+    if (!tf && locale.time_format === "system") locale.time_format = "language";
+  }
+  if (tf) locale.time_format = tf;
+  return { ...hass, language: lang || hass.language, locale };
 }
 
 // ---- 20-util.js ----
@@ -3596,19 +3683,19 @@ void main() {
  * Volumetric cloud engine of the epic quality tier, adapted from the original below.
  *
  * MIT License
- *
+ * 
  * Copyright (c) 2026 Lovis Odin
- *
+ * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- *
+ * 
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- *
+ * 
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -4420,7 +4507,7 @@ async function createCloudRenderer(canvas,assets){
 }
 return { clouds: epic_library.clouds, lighting: epic_library.lighting, scene: epic_library.scene, frame: epic_library.frame, direction: epic_library.direction, orbit: epic_library.orbit, defaults: epic_library.defaults, createCloudRenderer };
 })();
-return { ...epic_index, bakeCells: epic_noise.bakeCells, glsl: { volume: "// Shared by the volume builders and the camera pass.\nprecision highp float;\nprecision highp sampler3D;\nprecision highp sampler2D;\nuniform sampler3D cells, form, field, lighting;\nuniform vec3 span, origin, offset, sun;\nuniform float extinction, erosion;\nuniform int kind;\nbool blanket(){return kind==5||kind==7;}\nfloat textureStrength(){\n  if(kind==3)return .132;\n  if(kind==2)return .55;\n  if(kind==4)return .305;\n  return 1.;\n}\nconst vec3 UP=vec3(0.,1.,0.);\nfloat sat(float v){return clamp(v,0.,1.);}\nvec4 noise3(vec3 p){return textureLod(cells,p+offset,0.);}\nvec3 coord(vec3 p){return (p-origin)/span+.5;}\nvec3 world(vec3 uv){return (uv-.5)*span+origin;}\nfloat mask(float d){return smoothstep(-.018,.181,d);}\nfloat cell(vec4 a){return dot(a.gba,vec3(.64,.265,.095))-.485;}\nfloat macro(vec3 p){\n  return (textureLod(form,coord(p),0.).x-.5)*1.68;\n}\nfloat structure(vec3 p){\n  float base=macro(p);\n  if(base<-.61&&kind!=7&&kind!=6&&kind!=2&&kind!=3)return -.5;\n  vec4 m=noise3(p*.077);\n  vec4 a=noise3(.147*p+.064*(m.brg-.5));\n  vec4 b=noise3(.359*p+.046*(a.rab-.5));\n  vec4 c=noise3(.782*p+.041*(b.rga-.5));\n  if(kind==2){\n    float curve=.24*sin(.75*p.x+.48*p.z+offset.z*4.)+.27*sin(p.z*.8);\n    vec3 pos=p-vec3(0.,curve+.13*p.x-.019*p.x*p.x,.21*p.x);\n    vec4 tails=noise3(pos*vec3(.052,.61,.239)+.069*(m.rga-.5));\n    vec4 fibres=noise3(pos*vec3(.076,1.41,.61)+.041*(tails.rgb-.5));\n    float lines=.48*(tails.r-.5)+.26*cell(tails)+.18*cell(fibres)+.16*(fibres.r-.5);\n    return .44*macro(pos+.31*(m.brg-.5))+erosion*lines-.131;\n  }\n  if(kind==3){\n    vec3 q=p;\n    q.y+=.019*p.x*p.x+.01*p.z*p.z+.032*sin(p.x*1.72+offset.y*6.);\n    float d=macro(q+.09*(a.rgb-.5));\n    return d+erosion*(.079*(m.r-.5)+.049*cell(b)+.033*cell(c));\n  }\n  if(kind==4){\n    return macro(p+.235*(m.gbr-.5)+.133*(a.rgb-.5))+\n           .25*(m.r-.5)+erosion*(.106*cell(a)+.06*cell(b)+.053*cell(c));\n  }\n  vec3 q=p+.49*(a.rbg-.5)+.28*(m.gbr-.5);\n  float d=macro(q);\n  if(kind==6){\n    vec2 axis=p.xz-vec2(-1.04+p.y*.24,-.23)+.44*(m.gb-.5);\n    float radius=length(axis*vec2(.96,1.14));\n    float spin=atan(axis.y,axis.x)+offset.x*6.28;\n    float band=p.y+.17*radius+.39*sin(spin*2.+radius*.61)+.49*(m.r-.5);\n    float shelf=.32-abs(fract(.81*band+.13*sin(spin))-.5);\n    float wall=1.67+.96*p.y+.79*sin(band*4.9)+.63*sin(spin*3.-p.y)+.53*(a.g-.5)-radius;\n    float lathe=min(min(wall,.65*shelf),min(p.y-1.27,6.2-p.y));\n    d=max(d-.28,lathe*2.32);\n    return d+.38*(a.r-.5)+erosion*(.28*cell(b)+.182*cell(c)+.21*(b.r-.5)-.018);\n  }\n  if(kind==7){\n    float sea=1.26+1.22*(m.r-.5)+.91*cell(a)-p.y;\n    d=max(d,min(sea,p.y+.6));\n  }\n  if(kind==1&&p.y>7.){\n    vec4 ice=noise3(p*vec3(.038,.58,.21)+.044*(a.grb-.5));\n    d+=smoothstep(7.,8.3,p.y)*(.53*(ice.r-.5)+.39*cell(ice));\n  }\n  d+=.58*(m.r-.5)+.52*cell(a)+.23*(a.r-.5);\n  d+=erosion*(.43*cell(b)+.275*cell(c)+.24*(b.r-.5)-.045);\n  if(kind!=0)return min(d,p.y+.08+.14*(m.g-.5)+.15*cell(b));\n  // Dry air entrained between rising columns leaves irregular, connected\n  // low-density pockets. They admit sunlight well inside the formation.\n  vec3 axis=vec3(.48+.27*sin(1.8*p.z+offset.y*5.),\n                 1.99+.24*sin(1.47*p.z+.3)+.15*p.x,0.);\n  vec2 gap=(p.xy-axis.xy)+.57*(m.br-.5)+.33*(a.rb-.5);\n  float ch=length(gap*vec2(.91,1.24))-.54-.18*sin(p.z*2.1+offset.x*6.);\n  float cleft=length(vec2(p.y-axis.y+.26*(a.g-.5),p.z-.6*p.x+.34*(m.r-.5)))-.48;\n  d=min(d,min(ch,cleft)+.56*(a.r-.5)+.31*cell(b)+.17*cell(c));\n  // The condensation level flattens only the underside.\n  d=min(d,p.y+.095+.18*(m.g-.5)+.11*cell(b));\n  return d;\n}\n", bake: "uniform vec3 texel;\nuniform float slice;\nlayout(location=0) out vec4 a;\nlayout(location=1) out vec4 b;\nlayout(location=2) out vec4 c;\nlayout(location=3) out vec4 d;\n\n#ifdef BUILD_FIELD\nvec4 sampleVolume(vec3 uv){\n  float f=structure(world(uv));\n  vec3 edge=abs(uv-.5);\n  float wall=blanket()?edge.y:max(max(edge.x,edge.z),edge.y);\n  f=mix(f,-.5,smoothstep(.456,.498,wall));\n  return vec4(sat(f+.5),mask(f),0.,1.);\n}\n#else\nfloat densityAt(vec3 uv,float lod){\n  return textureLod(field,uv,lod).g;\n}\nvec4 sampleVolume(vec3 uv){\n  // Exponentially expanding light cone, evaluated even in clear air. Its\n  // shadow footprint is later integrated along the line of sight for shafts.\n  vec3 v=uv, dir=sun/span;\n  float tau=0., s=.063;\n  for(int i=0;i<15;++i){\n    tau+=s*densityAt(uv+dir*(.49*s),max(0.,float(i)*.28-.8));\n    if(tau*extinction>85.)break;\n    uv+=dir*s;\n    s*=1.304;\n  }\n  tau*=extinction;\n  // Elevation-dependent ambient occlusion from a widening sky cone.\n  vec3 up=UP/span;\n  float cover=.31*densityAt(v+up*.11,1.)+.30*densityAt(v+up*.32,2.)\n             +.23*densityAt(v+up*.74,3.)+.16*densityAt(v+up*1.54,4.);\n  float openSky=exp(-3.8*cover);\n  float mass=densityAt(v,1.);\n  float reflected=mass*(exp(-.21*tau)*.67+.33*exp(-.047*tau));\n  // Side and lower hemisphere visibility keeps the underside modelled\n  // when the upper cone is completely blocked by a thick cloud deck.\n  vec3 side=normalize(vec3(sun.x,.001,sun.z))/span;\n  float lower=.26*densityAt(v-up*.12,1.)+.28*densityAt(v-up*.29,2.)\n      +.24*densityAt(v+side*.38-up*.16,2.)+.22*densityAt(v+side*.89-up*.3,3.);\n  return vec4(1./(1.+.24*tau),openSky,reflected,exp(-4.15*lower));\n}\n#endif\nvoid main(){\n  vec3 v=vec3(gl_FragCoord.xy,slice+.5)*texel;\n  a=sampleVolume(v);\n  v.z+=texel.z;b=sampleVolume(v);\n  v.z+=texel.z;c=sampleVolume(v);\n  v.z+=texel.z;d=sampleVolume(v);\n}\n", trace: "uniform vec2 resolution,angles,subpixel;\nuniform vec3 eye, zenith,horizon,below,direct,sky,bounce;\nuniform float fov, seconds, scattering, rays, haze, halo, exposure, sequence, blend;\nuniform sampler2D history;\nuniform int quality, diagnostic;\nuniform float reveal, cutPlane, roll;\nuniform vec3 flow; // horizontal shear, thermal lift, vorticity\n\nout vec4 frag;\n\n// A soft horizon through the entire lower hemisphere. No surface intersection.\n// Cielo: panorama is the horizontal field in radians (0 keeps the perspective camera), band\n// the tangents of the elevations at the bottom and top of the frame.\nuniform float panorama;\n// Cielo: strength of the wind-streaked vapour at the tropopause (0 for a clear sky).\nuniform float streaks;\nuniform vec2 band;\n// Cielo: 1 draws the moon's disc, 0 the sun's, below 0 guesses from the light colour.\nuniform float lunar;\nvec3 skyLight(vec3 ray,float mu,out vec3 air){\n  float y=ray.y+.047;\n  float fall=sqrt(.0009+y*y);\n  vec3 high=mix(zenith,horizon,exp(-9.1*fall));\n  vec3 low=mix(below,horizon,exp(-6.5*fall));\n  vec3 color=mix(low,high,smoothstep(-.09,.06,y));\n  float a=max(.0,1.-mu);\n  vec3 haloColor=direct*halo;\n  color+=haloColor*(.028*exp(-4.9*a)+.152*exp(-30.*a));\n  // Wind-streaked vapour at the tropopause. Project a thin shell onto\n  // the view sphere, with smooth coordinates even below the horizon.\n  vec3 uv=ray*vec3(1.16,5.7,1.85)+eye*.011-vec3(seconds*.00027,0.,0.);\n  vec4 a0=noise3(uv*.51);\n  vec4 a1=noise3(uv*1.45+.23*(a0.rga-.5));\n  vec4 a2=noise3(uv*4.7+.19*(a1.rbg-.5));\n  float vapour=smoothstep(.52,.81,a0.r*.53+a1.r*.29+a2.r*.18)*streaks;\n  color+=vapour*(.028+halo*.018)*(direct*.33+sky)*(.43+.57*exp(-9.*abs(y)));\n  air=color;\n  color+=haloColor*(.34*exp(-170.*a)+1.5*exp(-1470.*a)+7.*exp(-14500.*a));\n  float moon=lunar>=0.?lunar:1.-smoothstep(.38,.63,direct.r);\n  float disk=smoothstep(.99997-moon*.000076,.999984-moon*.000076,mu);\n  return color+direct*42.*disk;\n}\n\n// Keep advection bounded. Eddy phases, condensation and edge peel continue\n// independently at three scales. The density and light cache move together.\n// Cielo: kilometres the wind has carried open decks since the card started.\nuniform vec2 windShift;\nvec3 advect(vec3 p){\n  float h=coord(p).y;\n  float t=seconds*.018;\n  vec3 q=p;\n  if(blanket())q.xz-=windShift;\n  // Sample backwards along a sheared streamline. Open decks can advect\n  // indefinitely, isolated towers taper to zero displacement at the walls.\n  float drift=blanket()?t*1.6:sin(t)*.84;\n  q.x-=flow.x*drift*(.1+h*h);\n  float spin=flow.z*(kind==6?.74:.23)*sin(t*.86)*(.4+.7*h);\n  if(kind==6)spin+=.074*sin(.007*seconds+p.y*.25);\n  q.xz=mat2(cos(spin),-sin(spin),sin(spin),cos(spin))*q.xz;\n  vec4 w=noise3(q*.126+seconds*vec3(-.0011,-.00053,.00034));\n  float billow=sin(t*1.27+.54*q.x+.75*q.z)-sin(.54*q.x+.75*q.z);\n  float layer=kind==3?.33:kind==4?-.52:1.;\n  q.y-=layer*flow.y*(.22*sin(t*1.67)*(.5+w.r)+.142*billow)*smoothstep(.05,.52,h);\n  q+=textureStrength()*(.174+.21*flow.z*sin(.68*t))*(w.rgb-.5);\n  q.x+=.09*sin(.017*seconds+.8*p.y);\n  if(blanket())q.y+=.34*sin(q.x*.43+q.z*.13+seconds*.002);\n  vec3 edge=abs(coord(p)-.5);\n  float wall=blanket()?edge.y:max(max(edge.x,edge.y),edge.z);\n  return mix(q,p,smoothstep(.396,.499,wall));\n}\nfloat boundary(vec3 p,float d,bool fine){\n  vec3 scroll=seconds*vec3(-.0031,-.0018,.00048);\n  if(kind==2){\n    p.y-=.24*sin(.75*p.x+.48*p.z+offset.z*4.)+.13*p.x-.019*p.x*p.x;\n    p*=vec3(.082,1.73,.62);\n  }\n  vec4 a=noise3(p*1.48+scroll);\n  vec4 b=noise3(p*3.84+.047*(a.brg-.5)+scroll*1.72);\n  float ripple=.207*cell(a)+.101*(a.r-.5)+.096*cell(b);\n  if(fine){\n    vec4 c=noise3(p*9.5+.052*(b.rab-.5)+scroll*2.96);\n    ripple+=.052*cell(c)+.029*(c.r-.5);\n  }\n  return d+erosion*ripple*textureStrength();\n}\n\nfloat forwardPhase(float mu,float g){\n  float d=1.+g*g-2.*g*mu;\n  return (1.-g*g)/(d*sqrt(d));\n}\nvec3 scatter(vec3 p,float mu,float k,float phase){\n  vec3 uv=coord(p);\n  vec3 dir=sun/span;\n  // Resolve the first two hundred metres at the actual erosion frequency.\n  vec3 nearP=p+.035*sun;\n  float d=textureLod(field,coord(nearP),0.).r-.5;\n  if(quality>0&&abs(d)<.28)d=boundary(nearP,d,false);\n  float k1=mask(d);\n  float k2=textureLod(field,uv+.128*dir,0.).g;\n  vec4 cache=textureLod(lighting,uv+.205*dir,0.);\n  float tau=(.014*k+.063*k1+.128*k2)*extinction\n            +(1./max(.022,cache.r)-1.)/.24;\n  float h=sat((p.y+.22)/(origin.y*2.2));\n  vec4 aperture=textureLod(lighting,uv,0.);\n  float openSky=aperture.g;\n  // Successive orders have shorter effective optical paths and broader lobes.\n  float beam=phase*exp(-tau);\n  float multiple=(.406+.103*mu)*exp(-.32*tau)+(.221+.02*mu)*exp(-.094*tau)+.068*exp(-.034*tau);\n  // Irradiance from illuminated neighbours at two radii. The B channel\n  // contains the product of occupied fraction and outgoing radiance.\n  vec4 local=textureLod(lighting,uv,2.);\n  vec4 wide=textureLod(lighting,uv+UP*.042,3.6);\n  float indirect=local.b*.31+wide.b*.52;\n  vec3 fill=sky*(.038+.095*h+(.16+.34*h)*openSky)+bounce*(.245+.19*(1.-h));\n  float baseLight=kind==4?1.06:kind==6?.73:.24;\n  fill+=aperture.a*baseLight*(bounce*.76+direct*.041+sky*.092);\n  vec3 reflected=direct*(multiple+indirect)+fill;\n  // In frontal light, leave headroom for surface relief. Broadly occluded\n  // pockets collect less diffuse light than the sun-facing ridges.\n  float back=smoothstep(.03,.91,-mu);\n  float relief=mix(.42,1.,openSky);\n  float shoulder=mix(1.,.49*relief+.06,back);\n  return (direct*beam+scattering*reflected*(diagnostic==4&&gl_FragCoord.x<resolution.x*reveal?0.:1.))*shoulder;\n}\n\nvec2 intersect(vec3 p,vec3 rd){\n  vec3 r=mix(vec3(-1.),vec3(1.),step(0.,rd))/max(abs(rd),vec3(1e-6));\n  vec3 box=span;\n  if(blanket())box.xz=vec2(140.);\n  vec3 a=(origin-.5*box-p)*r, b=(origin+.5*box-p)*r;\n  vec3 lo=min(a,b),hi=max(a,b);\n  return vec2(max(0.,max(lo.x,max(lo.y,lo.z))),min(hi.x,min(hi.y,hi.z)));\n}\n\nvec3 integrate(vec3 rd,float mu,float jitter,vec3 background,vec3 air,out float transmittance){\n  vec2 bounds=intersect(eye,rd);\n  float limit=max(length(origin-eye)+.54*length(span),1.);\n  if(blanket()){\n    limit=42.;\n    bounds.y=min(bounds.y,limit);\n  }\n  float phase=.22+.335*forwardPhase(mu,.64)+.043*forwardPhase(mu,.89)+.13*forwardPhase(mu,-.28);\n  float T=1.;\n  vec3 sum=vec3(0.);\n  float t=bounds.x;\n  float stepSize=quality==2?.023:quality==1?.045:.062;\n  float first=0.;\n  // At the finest step the longest diagonal takes ~930 intervals.\n  // Preserve coverage even for a ray starting inside the volume.\n  for(int i=0;i<1024;++i){\n    if(t>=bounds.y||T<.004)break;\n    float ds=stepSize*(.55+.45*smoothstep(.0,.72,t)+.04*t);\n    if(blanket())ds+=max(.0,t-6.)*.019;\n    vec3 p=advect(eye+(t+jitter*ds)*rd);\n    float d=textureLod(field,coord(p),0.).r-.5;\n    float skirt=.15*textureStrength()*min(1.48,erosion*.74);\n    if(d< -skirt-.016){\n      // After erosion and advection d is not a safe distance. Skipping\n      // ahead can cross a thin wisp and shift every subsequent sample.\n      t+=ds;\n      continue;\n    }\n    if(d<.39)d=boundary(p,d,quality>0);\n    float k=mask(d);\n    if(k>.0002){\n      vec3 light=scatter(p,mu,k,phase);\n      // Resolve depth inside saturated fog with a short near-field fade.\n      // It keeps eddies visible while flying a few metres from a dense lobe.\n      float local=k;\n      if(t<1.4){\n        vec4 eddy=noise3(p*.93-seconds*.001);\n        float wet=smoothstep(.12,.84,.62*eddy.r+.38*eddy.b);\n        float nearFade=smoothstep(.16,1.4,t);\n        local*=mix(.024+.14*wet,1.,nearFade);\n        light*=mix(.54+wet*.87,1.,nearFade);\n      }\n      float w=T*(1.-exp(-local*extinction*ds));\n      first+=w*t;\n      sum+=w*light;\n      T-=w;\n    }\n    t+=ds;\n  }\n  T*=smoothstep(.004,.008,T);\n  transmittance=T;\n  float travel=first+T*limit;\n  float fog=1.-exp(-.0062*haze*travel);\n  if(blanket())fog=1.-(1.-fog)*(1.-smoothstep(7.,38.,travel));\n  vec3 rad=mix(sum,air*(1.-T),fog)+T*background;\n  // Sample actual sun visibility along the camera ray in unoccupied air.\n  float len=min(23.,travel);\n  if(len>.0&&rays>0.){\n    float occluded=0.;\n    int n=quality==2?28:quality==1?16:13;\n    for(int i=0;i<28;++i){\n      if(i>=n)break;\n      vec3 q=eye+len*((float(i)+jitter)/float(n))*rd;\n      vec2 interval=intersect(q,sun);\n      if(interval.x>=interval.y)continue;\n      vec3 uv=coord(advect(q+sun*interval.x));\n      float visibility=textureLod(lighting,uv,.0).r;\n      occluded+=(1.-visibility*visibility)*exp(-.093*interval.x);\n    }\n    float path=occluded*len/float(n);\n    float strength=rays*haze*path;\n    float forward=pow(max(0.,mu),8.);\n    rad*=exp(-min(1.37,strength*(.079+forward*.103)*(.66+.34*T)));\n    rad+=direct*rays*haze*(.0003+.0056*forward)\n           *max(0.,len-path)*exp(-.086*path);\n  }\n  return rad;\n}\n\nvec3 labBackground(){\n  vec2 xy=gl_FragCoord.xy/resolution, p=(xy-.5)*vec2(resolution.x/resolution.y,1.);\n  float dots=1.-smoothstep(.4,1.24,length(mod(gl_FragCoord.xy,28.)-14.));\n  float g=exp(-3.7*dot(p,p));\n  return vec3(.015,.026,.051)+vec3(.031,.075,.104)*g+vec3(.11,.15,.18)*dots*.70;\n}\n\n// SDF isopleths, clipped voxel sections and irradiance with light paths.\nvec3 inspectVolume(vec3 rd,float jitter){\n  vec2 hit=intersect(eye,rd);\n  float t=hit.x,T=1.;\n  vec3 result=vec3(0.);\n  vec3 cyan=vec3(.16,.7,.99),ivory=vec3(.85,.99,1.),gold=vec3(1.,.42,.095);\n  vec3 start=eye;\n  float plane=origin.z+(cutPlane-.5)*span.z;\n  float crossing=abs(rd.z)>.0001?(plane-eye.z)/rd.z:-1.;\n  vec3 hitP=eye+rd*crossing;\n  bool cut=diagnostic==2&&cutPlane>0.;\n  if(cut&&rd.z>0.)t=max(t,crossing);\n  if(cut&&rd.z<0.)hit.y=min(hit.y,crossing);\n  vec3 beamDir=normalize(cross(sun,vec3(0.,0.,1.))+vec3(1e-7));\n  float q=dot(beamDir,eye-origin);\n  float b=dot(beamDir,rd);\n  for(int i=0;i<282;i++){\n    if(t>=hit.y||T<.006||t>39.)break;\n    vec3 v=eye+rd*t;\n    if(diagnostic==1){\n      float d=macro(v);\n      if(d>-.002){\n        vec2 e=vec2(.039,0.);\n        vec3 n=normalize(vec3(macro(v-e.xyy)-macro(v+e.xyy),\n                    macro(v-e.yxy)-macro(v+e.yxy),macro(v-e.yyx)-macro(v+e.yyx))+1e-6);\n        float rim=pow(1.-abs(dot(rd,n)),2.);\n        float width=max(.002,t/resolution.y)*1.16;\n        float h=v.y+.03*v.z;\n        float curve=abs(fract(h*12.+.5)-.5)/12.;\n        float isoline=1.-smoothstep(width*.11,width*.88,curve);\n        float major=1.-smoothstep(width*.18,width,abs(fract(3.*h+.5)-.5)/3.);\n        float intensity=pow(max(.0,.5+.5*dot(n,normalize(vec3(.33,.72,-.7)))),2.);\n        float edge=exp(-abs(v.y-origin.y-(cutPlane-.5)*span.y)*10.);\n        vec3 tint=mix(cyan,ivory,intensity);\n        vec3 lit=tint*(.038+intensity*.21+rim*.44)\n          +mix(tint,gold,edge)*(isoline*(.5+.37*intensity)+.46*major)+gold*edge*(.65+.3*rim);\n        result=lit;T=0.;break;\n      }\n      t+=max(.003,-d*.65);\n      continue;\n    }\n    float ds=.037+.002*t;\n    vec3 p=advect(v+jitter*ds*rd);\n    vec3 uv=coord(p);\n    float d=textureLod(field,uv,0.).r-.5;\n    if(diagnostic==2&&d<-.24){t+=max(ds,-d*.45);continue;}\n    if(abs(d)<.35)d=boundary(p,d,true);\n    float k=mask(d);\n    vec4 cache=textureLod(lighting,uv,0.);\n    float depth=(1./max(.015,cache.r)-1.)/.24;\n    float vis=exp(-.21*depth);\n    vec3 c;\n    float tau;\n    if(diagnostic==2){\n      float rim=smoothstep(.0,.32,d);\n      c=mix(cyan*.45,ivory,rim)*(.67+.81*vis);\n      c+=gold*.42*cache.b;\n      tau=k*ds*1.35;\n    }else{\n      // A sheet of parallel test rays in the plane spanned by the sun\n      // and its projected normal. Beam energy is the cached transmission.\n      vec3 orth=cross(beamDir,sun);\n      float sheet=exp(-abs(dot(orth,v-origin))*6.);\n      float axis=(q+b*t)*5.25;\n      float lines=pow(.5+.5*cos(axis*6.283185),9.);\n      float lengthwise=dot(sun,v-origin);\n      float glint=pow(.5+.5*cos(lengthwise*4.4+seconds*2.2+floor(axis+.5)*17.),7.);\n      float leak=exp(-depth);\n      float beam=lines*sheet*(.52+1.26*glint)*leak;\n      float density=k*8.5;\n      float vapour=(.044+.07*sheet)*vis*(1.-k);\n      tau=ds*(density+vapour);\n      c=mix(vec3(.05,.061,.14),cyan*.59,vis);\n      c+=(ivory*.59+gold*.85)*leak*k;\n      result+=T*ds*(gold+.28*ivory)*beam*3.14;\n    }\n    float a=T*(1.-exp(-tau));\n    result+=a*c;T-=a;\n    t+=ds;\n  }\n  vec3 color=result+labBackground()*T;\n  if(cut&&crossing>=0.){\n    vec3 uv=coord(hitP);\n    vec2 halfWidth=abs(uv.xy-.5);\n    if(max(halfWidth.x,halfWidth.y)<.482){\n      // The section is evaluated at the intersection, independent of step jitter.\n      vec3 pos=advect(hitP);\n      float d=textureLod(field,coord(pos),0.).r-.5;\n      if(abs(d)<.38)d=boundary(pos,d,true);\n      float rho=mask(d);\n      float levels=.5+.5*cos(99.*d);\n      float iso=pow(levels,5.);\n      vec2 gr=abs(fract(hitP.xy*4.+.5)-.5);\n      float grid=(1.-smoothstep(.015,.042,min(gr.x,gr.y)));\n      float mark=step(.480,max(halfWidth.x,halfWidth.y));\n      vec3 scan=gold*(.11*grid+.015+mark*.52);\n      vec3 probe=mix(vec3(.51,.062,.024),gold+.43*ivory,smoothstep(.02,.48,d));\n      float weight=rd.z>0.?1.:T;\n      color+=weight*scan;\n      color=mix(color,probe+iso*.32*ivory+grid*.11,min(.98,weight*(.17+.82*rho)*smoothstep(-.028,.034,d)));\n      color+=weight*exp(-abs(d)*72.)*vec3(1.,.65,.27);\n    }\n  }\n  return color;\n}\n\n// Compress the upper stops gently. Encode the history before quantization.\nvec3 film(vec3 x){\n  x*=exp2(exposure);\n  vec3 v=x*(1.32*x+.159)/(x*(1.32*x+.95)+.224);\n  return pow(max(v,vec3(0.)),vec3(.48));\n}\nvoid main(){\n  vec2 uv=(2.*(gl_FragCoord.xy+subpixel)-resolution)/resolution.y;\n  uv=mat2(cos(roll),sin(roll),-sin(roll),cos(roll))*uv;\n  vec3 front=vec3(sin(angles.x),0.,cos(angles.x));\n  vec3 right=vec3(front.z,0.,-front.x);\n  vec3 up=UP*cos(angles.y)-front*sin(angles.y);\n  vec3 rd=normalize(front*cos(angles.y)+UP*sin(angles.y)+tan(fov*.5)*(uv.x*right+uv.y*up));\n  // Cielo: the card's own panorama. Azimuth is linear across the width, the tangent of the\n  // elevation linear up the height, so the sun and moon sit where the card puts them.\n  if(panorama>0.){\n    vec2 st=(gl_FragCoord.xy+subpixel)/resolution;\n    float az=(st.x-.5)*panorama;\n    rd=normalize(front*cos(az)+right*sin(az)+UP*mix(band.x,band.y,st.y));\n  }\n  float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+sequence);\n  float mu=clamp(dot(rd,sun),-1.,1.);\n  vec3 air;\n  vec3 bg=skyLight(rd,mu,air);\n  float transmittance=0.;\n  vec3 color;\n  float edgeX=gl_FragCoord.x-resolution.x*reveal;\n  if(diagnostic>=5&&edgeX<0.){\n    color=labBackground();\n  }else if(diagnostic>0&&diagnostic<4&&edgeX<0.){\n    color=inspectVolume(rd,jitter);\n  }else{\n    vec3 rad=integrate(rd,mu,jitter,bg,air,transmittance);\n    vec2 edge=gl_FragCoord.xy/resolution-.5;\n    color=film(rad*(1.-.47*dot(edge,edge)));\n  }\n  if(diagnostic>0&&reveal>0.&&reveal<1.&&abs(edgeX)<1.)color=vec3(1.);\n  vec4 old=textureLod(history,gl_FragCoord.xy/resolution,0.);\n  frag=mix(vec4(color,transmittance),old,blend)+vec4(vec3((jitter-.5)/255.),0.);\n}\n" } };
+return { ...epic_index, bakeCells: epic_noise.bakeCells, glsl: { volume: "// Shared by the volume builders and the camera pass.\r\nprecision highp float;\r\nprecision highp sampler3D;\r\nprecision highp sampler2D;\r\nuniform sampler3D cells, form, field, lighting;\r\nuniform vec3 span, origin, offset, sun;\r\nuniform float extinction, erosion;\r\nuniform int kind;\r\nbool blanket(){return kind==5||kind==7;}\r\nfloat textureStrength(){\r\n  if(kind==3)return .132;\r\n  if(kind==2)return .55;\r\n  if(kind==4)return .305;\r\n  return 1.;\r\n}\r\nconst vec3 UP=vec3(0.,1.,0.);\r\nfloat sat(float v){return clamp(v,0.,1.);}\r\nvec4 noise3(vec3 p){return textureLod(cells,p+offset,0.);}\r\nvec3 coord(vec3 p){return (p-origin)/span+.5;}\r\nvec3 world(vec3 uv){return (uv-.5)*span+origin;}\r\nfloat mask(float d){return smoothstep(-.018,.181,d);}\r\nfloat cell(vec4 a){return dot(a.gba,vec3(.64,.265,.095))-.485;}\r\nfloat macro(vec3 p){\r\n  return (textureLod(form,coord(p),0.).x-.5)*1.68;\r\n}\r\nfloat structure(vec3 p){\r\n  float base=macro(p);\r\n  if(base<-.61&&kind!=7&&kind!=6&&kind!=2&&kind!=3)return -.5;\r\n  vec4 m=noise3(p*.077);\r\n  vec4 a=noise3(.147*p+.064*(m.brg-.5));\r\n  vec4 b=noise3(.359*p+.046*(a.rab-.5));\r\n  vec4 c=noise3(.782*p+.041*(b.rga-.5));\r\n  if(kind==2){\r\n    float curve=.24*sin(.75*p.x+.48*p.z+offset.z*4.)+.27*sin(p.z*.8);\r\n    vec3 pos=p-vec3(0.,curve+.13*p.x-.019*p.x*p.x,.21*p.x);\r\n    vec4 tails=noise3(pos*vec3(.052,.61,.239)+.069*(m.rga-.5));\r\n    vec4 fibres=noise3(pos*vec3(.076,1.41,.61)+.041*(tails.rgb-.5));\r\n    float lines=.48*(tails.r-.5)+.26*cell(tails)+.18*cell(fibres)+.16*(fibres.r-.5);\r\n    return .44*macro(pos+.31*(m.brg-.5))+erosion*lines-.131;\r\n  }\r\n  if(kind==3){\r\n    vec3 q=p;\r\n    q.y+=.019*p.x*p.x+.01*p.z*p.z+.032*sin(p.x*1.72+offset.y*6.);\r\n    float d=macro(q+.09*(a.rgb-.5));\r\n    return d+erosion*(.079*(m.r-.5)+.049*cell(b)+.033*cell(c));\r\n  }\r\n  if(kind==4){\r\n    return macro(p+.235*(m.gbr-.5)+.133*(a.rgb-.5))+\r\n           .25*(m.r-.5)+erosion*(.106*cell(a)+.06*cell(b)+.053*cell(c));\r\n  }\r\n  vec3 q=p+.49*(a.rbg-.5)+.28*(m.gbr-.5);\r\n  float d=macro(q);\r\n  if(kind==6){\r\n    vec2 axis=p.xz-vec2(-1.04+p.y*.24,-.23)+.44*(m.gb-.5);\r\n    float radius=length(axis*vec2(.96,1.14));\r\n    float spin=atan(axis.y,axis.x)+offset.x*6.28;\r\n    float band=p.y+.17*radius+.39*sin(spin*2.+radius*.61)+.49*(m.r-.5);\r\n    float shelf=.32-abs(fract(.81*band+.13*sin(spin))-.5);\r\n    float wall=1.67+.96*p.y+.79*sin(band*4.9)+.63*sin(spin*3.-p.y)+.53*(a.g-.5)-radius;\r\n    float lathe=min(min(wall,.65*shelf),min(p.y-1.27,6.2-p.y));\r\n    d=max(d-.28,lathe*2.32);\r\n    return d+.38*(a.r-.5)+erosion*(.28*cell(b)+.182*cell(c)+.21*(b.r-.5)-.018);\r\n  }\r\n  if(kind==7){\r\n    float sea=1.26+1.22*(m.r-.5)+.91*cell(a)-p.y;\r\n    d=max(d,min(sea,p.y+.6));\r\n  }\r\n  if(kind==1&&p.y>7.){\r\n    vec4 ice=noise3(p*vec3(.038,.58,.21)+.044*(a.grb-.5));\r\n    d+=smoothstep(7.,8.3,p.y)*(.53*(ice.r-.5)+.39*cell(ice));\r\n  }\r\n  d+=.58*(m.r-.5)+.52*cell(a)+.23*(a.r-.5);\r\n  d+=erosion*(.43*cell(b)+.275*cell(c)+.24*(b.r-.5)-.045);\r\n  if(kind!=0)return min(d,p.y+.08+.14*(m.g-.5)+.15*cell(b));\r\n  // Dry air entrained between rising columns leaves irregular, connected\r\n  // low-density pockets. They admit sunlight well inside the formation.\r\n  vec3 axis=vec3(.48+.27*sin(1.8*p.z+offset.y*5.),\r\n                 1.99+.24*sin(1.47*p.z+.3)+.15*p.x,0.);\r\n  vec2 gap=(p.xy-axis.xy)+.57*(m.br-.5)+.33*(a.rb-.5);\r\n  float ch=length(gap*vec2(.91,1.24))-.54-.18*sin(p.z*2.1+offset.x*6.);\r\n  float cleft=length(vec2(p.y-axis.y+.26*(a.g-.5),p.z-.6*p.x+.34*(m.r-.5)))-.48;\r\n  d=min(d,min(ch,cleft)+.56*(a.r-.5)+.31*cell(b)+.17*cell(c));\r\n  // The condensation level flattens only the underside.\r\n  d=min(d,p.y+.095+.18*(m.g-.5)+.11*cell(b));\r\n  return d;\r\n}\r\n", bake: "uniform vec3 texel;\r\nuniform float slice;\r\nlayout(location=0) out vec4 a;\r\nlayout(location=1) out vec4 b;\r\nlayout(location=2) out vec4 c;\r\nlayout(location=3) out vec4 d;\r\n\r\n#ifdef BUILD_FIELD\r\nvec4 sampleVolume(vec3 uv){\r\n  float f=structure(world(uv));\r\n  vec3 edge=abs(uv-.5);\r\n  float wall=blanket()?edge.y:max(max(edge.x,edge.z),edge.y);\r\n  f=mix(f,-.5,smoothstep(.456,.498,wall));\r\n  return vec4(sat(f+.5),mask(f),0.,1.);\r\n}\r\n#else\r\nfloat densityAt(vec3 uv,float lod){\r\n  return textureLod(field,uv,lod).g;\r\n}\r\nvec4 sampleVolume(vec3 uv){\r\n  // Exponentially expanding light cone, evaluated even in clear air. Its\r\n  // shadow footprint is later integrated along the line of sight for shafts.\r\n  vec3 v=uv, dir=sun/span;\r\n  float tau=0., s=.063;\r\n  for(int i=0;i<15;++i){\r\n    tau+=s*densityAt(uv+dir*(.49*s),max(0.,float(i)*.28-.8));\r\n    if(tau*extinction>85.)break;\r\n    uv+=dir*s;\r\n    s*=1.304;\r\n  }\r\n  tau*=extinction;\r\n  // Elevation-dependent ambient occlusion from a widening sky cone.\r\n  vec3 up=UP/span;\r\n  float cover=.31*densityAt(v+up*.11,1.)+.30*densityAt(v+up*.32,2.)\r\n             +.23*densityAt(v+up*.74,3.)+.16*densityAt(v+up*1.54,4.);\r\n  float openSky=exp(-3.8*cover);\r\n  float mass=densityAt(v,1.);\r\n  float reflected=mass*(exp(-.21*tau)*.67+.33*exp(-.047*tau));\r\n  // Side and lower hemisphere visibility keeps the underside modelled\r\n  // when the upper cone is completely blocked by a thick cloud deck.\r\n  vec3 side=normalize(vec3(sun.x,.001,sun.z))/span;\r\n  float lower=.26*densityAt(v-up*.12,1.)+.28*densityAt(v-up*.29,2.)\r\n      +.24*densityAt(v+side*.38-up*.16,2.)+.22*densityAt(v+side*.89-up*.3,3.);\r\n  return vec4(1./(1.+.24*tau),openSky,reflected,exp(-4.15*lower));\r\n}\r\n#endif\r\nvoid main(){\r\n  vec3 v=vec3(gl_FragCoord.xy,slice+.5)*texel;\r\n  a=sampleVolume(v);\r\n  v.z+=texel.z;b=sampleVolume(v);\r\n  v.z+=texel.z;c=sampleVolume(v);\r\n  v.z+=texel.z;d=sampleVolume(v);\r\n}\r\n", trace: "uniform vec2 resolution,angles,subpixel;\r\nuniform vec3 eye, zenith,horizon,below,direct,sky,bounce;\r\nuniform float fov, seconds, scattering, rays, haze, halo, exposure, sequence, blend;\r\nuniform sampler2D history;\r\nuniform int quality, diagnostic;\r\nuniform float reveal, cutPlane, roll;\r\nuniform vec3 flow; // horizontal shear, thermal lift, vorticity\r\n\r\nout vec4 frag;\r\n\r\n// A soft horizon through the entire lower hemisphere. No surface intersection.\r\n// Cielo: panorama is the horizontal field in radians (0 keeps the perspective camera), band\r\n// the tangents of the elevations at the bottom and top of the frame.\r\nuniform float panorama;\r\n// Cielo: strength of the wind-streaked vapour at the tropopause (0 for a clear sky).\r\nuniform float streaks;\r\nuniform vec2 band;\r\n// Cielo: 1 draws the moon's disc, 0 the sun's, below 0 guesses from the light colour.\r\nuniform float lunar;\r\nvec3 skyLight(vec3 ray,float mu,out vec3 air){\r\n  float y=ray.y+.047;\r\n  float fall=sqrt(.0009+y*y);\r\n  vec3 high=mix(zenith,horizon,exp(-9.1*fall));\r\n  vec3 low=mix(below,horizon,exp(-6.5*fall));\r\n  vec3 color=mix(low,high,smoothstep(-.09,.06,y));\r\n  float a=max(.0,1.-mu);\r\n  vec3 haloColor=direct*halo;\r\n  color+=haloColor*(.028*exp(-4.9*a)+.152*exp(-30.*a));\r\n  // Wind-streaked vapour at the tropopause. Project a thin shell onto\r\n  // the view sphere, with smooth coordinates even below the horizon.\r\n  vec3 uv=ray*vec3(1.16,5.7,1.85)+eye*.011-vec3(seconds*.00027,0.,0.);\r\n  vec4 a0=noise3(uv*.51);\r\n  vec4 a1=noise3(uv*1.45+.23*(a0.rga-.5));\r\n  vec4 a2=noise3(uv*4.7+.19*(a1.rbg-.5));\r\n  float vapour=smoothstep(.52,.81,a0.r*.53+a1.r*.29+a2.r*.18)*streaks;\r\n  color+=vapour*(.028+halo*.018)*(direct*.33+sky)*(.43+.57*exp(-9.*abs(y)));\r\n  air=color;\r\n  color+=haloColor*(.34*exp(-170.*a)+1.5*exp(-1470.*a)+7.*exp(-14500.*a));\r\n  float moon=lunar>=0.?lunar:1.-smoothstep(.38,.63,direct.r);\r\n  float disk=smoothstep(.99997-moon*.000076,.999984-moon*.000076,mu);\r\n  return color+direct*42.*disk;\r\n}\r\n\r\n// Keep advection bounded. Eddy phases, condensation and edge peel continue\r\n// independently at three scales. The density and light cache move together.\r\n// Cielo: kilometres the wind has carried open decks since the card started.\r\nuniform vec2 windShift;\r\nvec3 advect(vec3 p){\r\n  float h=coord(p).y;\r\n  float t=seconds*.018;\r\n  vec3 q=p;\r\n  if(blanket())q.xz-=windShift;\r\n  // Sample backwards along a sheared streamline. Open decks can advect\r\n  // indefinitely, isolated towers taper to zero displacement at the walls.\r\n  float drift=blanket()?t*1.6:sin(t)*.84;\r\n  q.x-=flow.x*drift*(.1+h*h);\r\n  float spin=flow.z*(kind==6?.74:.23)*sin(t*.86)*(.4+.7*h);\r\n  if(kind==6)spin+=.074*sin(.007*seconds+p.y*.25);\r\n  q.xz=mat2(cos(spin),-sin(spin),sin(spin),cos(spin))*q.xz;\r\n  vec4 w=noise3(q*.126+seconds*vec3(-.0011,-.00053,.00034));\r\n  float billow=sin(t*1.27+.54*q.x+.75*q.z)-sin(.54*q.x+.75*q.z);\r\n  float layer=kind==3?.33:kind==4?-.52:1.;\r\n  q.y-=layer*flow.y*(.22*sin(t*1.67)*(.5+w.r)+.142*billow)*smoothstep(.05,.52,h);\r\n  q+=textureStrength()*(.174+.21*flow.z*sin(.68*t))*(w.rgb-.5);\r\n  q.x+=.09*sin(.017*seconds+.8*p.y);\r\n  if(blanket())q.y+=.34*sin(q.x*.43+q.z*.13+seconds*.002);\r\n  vec3 edge=abs(coord(p)-.5);\r\n  float wall=blanket()?edge.y:max(max(edge.x,edge.y),edge.z);\r\n  return mix(q,p,smoothstep(.396,.499,wall));\r\n}\r\nfloat boundary(vec3 p,float d,bool fine){\r\n  vec3 scroll=seconds*vec3(-.0031,-.0018,.00048);\r\n  if(kind==2){\r\n    p.y-=.24*sin(.75*p.x+.48*p.z+offset.z*4.)+.13*p.x-.019*p.x*p.x;\r\n    p*=vec3(.082,1.73,.62);\r\n  }\r\n  vec4 a=noise3(p*1.48+scroll);\r\n  vec4 b=noise3(p*3.84+.047*(a.brg-.5)+scroll*1.72);\r\n  float ripple=.207*cell(a)+.101*(a.r-.5)+.096*cell(b);\r\n  if(fine){\r\n    vec4 c=noise3(p*9.5+.052*(b.rab-.5)+scroll*2.96);\r\n    ripple+=.052*cell(c)+.029*(c.r-.5);\r\n  }\r\n  return d+erosion*ripple*textureStrength();\r\n}\r\n\r\nfloat forwardPhase(float mu,float g){\r\n  float d=1.+g*g-2.*g*mu;\r\n  return (1.-g*g)/(d*sqrt(d));\r\n}\r\nvec3 scatter(vec3 p,float mu,float k,float phase){\r\n  vec3 uv=coord(p);\r\n  vec3 dir=sun/span;\r\n  // Resolve the first two hundred metres at the actual erosion frequency.\r\n  vec3 nearP=p+.035*sun;\r\n  float d=textureLod(field,coord(nearP),0.).r-.5;\r\n  if(quality>0&&abs(d)<.28)d=boundary(nearP,d,false);\r\n  float k1=mask(d);\r\n  float k2=textureLod(field,uv+.128*dir,0.).g;\r\n  vec4 cache=textureLod(lighting,uv+.205*dir,0.);\r\n  float tau=(.014*k+.063*k1+.128*k2)*extinction\r\n            +(1./max(.022,cache.r)-1.)/.24;\r\n  float h=sat((p.y+.22)/(origin.y*2.2));\r\n  vec4 aperture=textureLod(lighting,uv,0.);\r\n  float openSky=aperture.g;\r\n  // Successive orders have shorter effective optical paths and broader lobes.\r\n  float beam=phase*exp(-tau);\r\n  float multiple=(.406+.103*mu)*exp(-.32*tau)+(.221+.02*mu)*exp(-.094*tau)+.068*exp(-.034*tau);\r\n  // Irradiance from illuminated neighbours at two radii. The B channel\r\n  // contains the product of occupied fraction and outgoing radiance.\r\n  vec4 local=textureLod(lighting,uv,2.);\r\n  vec4 wide=textureLod(lighting,uv+UP*.042,3.6);\r\n  float indirect=local.b*.31+wide.b*.52;\r\n  vec3 fill=sky*(.038+.095*h+(.16+.34*h)*openSky)+bounce*(.245+.19*(1.-h));\r\n  float baseLight=kind==4?1.06:kind==6?.73:.24;\r\n  fill+=aperture.a*baseLight*(bounce*.76+direct*.041+sky*.092);\r\n  vec3 reflected=direct*(multiple+indirect)+fill;\r\n  // In frontal light, leave headroom for surface relief. Broadly occluded\r\n  // pockets collect less diffuse light than the sun-facing ridges.\r\n  float back=smoothstep(.03,.91,-mu);\r\n  float relief=mix(.42,1.,openSky);\r\n  float shoulder=mix(1.,.49*relief+.06,back);\r\n  return (direct*beam+scattering*reflected*(diagnostic==4&&gl_FragCoord.x<resolution.x*reveal?0.:1.))*shoulder;\r\n}\r\n\r\nvec2 intersect(vec3 p,vec3 rd){\r\n  vec3 r=mix(vec3(-1.),vec3(1.),step(0.,rd))/max(abs(rd),vec3(1e-6));\r\n  vec3 box=span;\r\n  if(blanket())box.xz=vec2(140.);\r\n  vec3 a=(origin-.5*box-p)*r, b=(origin+.5*box-p)*r;\r\n  vec3 lo=min(a,b),hi=max(a,b);\r\n  return vec2(max(0.,max(lo.x,max(lo.y,lo.z))),min(hi.x,min(hi.y,hi.z)));\r\n}\r\n\r\nvec3 integrate(vec3 rd,float mu,float jitter,vec3 background,vec3 air,out float transmittance){\r\n  vec2 bounds=intersect(eye,rd);\r\n  float limit=max(length(origin-eye)+.54*length(span),1.);\r\n  if(blanket()){\r\n    limit=42.;\r\n    bounds.y=min(bounds.y,limit);\r\n  }\r\n  float phase=.22+.335*forwardPhase(mu,.64)+.043*forwardPhase(mu,.89)+.13*forwardPhase(mu,-.28);\r\n  float T=1.;\r\n  vec3 sum=vec3(0.);\r\n  float t=bounds.x;\r\n  float stepSize=quality==2?.023:quality==1?.045:.062;\r\n  float first=0.;\r\n  // At the finest step the longest diagonal takes ~930 intervals.\r\n  // Preserve coverage even for a ray starting inside the volume.\r\n  for(int i=0;i<1024;++i){\r\n    if(t>=bounds.y||T<.004)break;\r\n    float ds=stepSize*(.55+.45*smoothstep(.0,.72,t)+.04*t);\r\n    if(blanket())ds+=max(.0,t-6.)*.019;\r\n    vec3 p=advect(eye+(t+jitter*ds)*rd);\r\n    float d=textureLod(field,coord(p),0.).r-.5;\r\n    float skirt=.15*textureStrength()*min(1.48,erosion*.74);\r\n    if(d< -skirt-.016){\r\n      // After erosion and advection d is not a safe distance. Skipping\r\n      // ahead can cross a thin wisp and shift every subsequent sample.\r\n      t+=ds;\r\n      continue;\r\n    }\r\n    if(d<.39)d=boundary(p,d,quality>0);\r\n    float k=mask(d);\r\n    if(k>.0002){\r\n      vec3 light=scatter(p,mu,k,phase);\r\n      // Resolve depth inside saturated fog with a short near-field fade.\r\n      // It keeps eddies visible while flying a few metres from a dense lobe.\r\n      float local=k;\r\n      if(t<1.4){\r\n        vec4 eddy=noise3(p*.93-seconds*.001);\r\n        float wet=smoothstep(.12,.84,.62*eddy.r+.38*eddy.b);\r\n        float nearFade=smoothstep(.16,1.4,t);\r\n        local*=mix(.024+.14*wet,1.,nearFade);\r\n        light*=mix(.54+wet*.87,1.,nearFade);\r\n      }\r\n      float w=T*(1.-exp(-local*extinction*ds));\r\n      first+=w*t;\r\n      sum+=w*light;\r\n      T-=w;\r\n    }\r\n    t+=ds;\r\n  }\r\n  T*=smoothstep(.004,.008,T);\r\n  transmittance=T;\r\n  float travel=first+T*limit;\r\n  float fog=1.-exp(-.0062*haze*travel);\r\n  if(blanket())fog=1.-(1.-fog)*(1.-smoothstep(7.,38.,travel));\r\n  vec3 rad=mix(sum,air*(1.-T),fog)+T*background;\r\n  // Sample actual sun visibility along the camera ray in unoccupied air.\r\n  float len=min(23.,travel);\r\n  if(len>.0&&rays>0.){\r\n    float occluded=0.;\r\n    int n=quality==2?28:quality==1?16:13;\r\n    for(int i=0;i<28;++i){\r\n      if(i>=n)break;\r\n      vec3 q=eye+len*((float(i)+jitter)/float(n))*rd;\r\n      vec2 interval=intersect(q,sun);\r\n      if(interval.x>=interval.y)continue;\r\n      vec3 uv=coord(advect(q+sun*interval.x));\r\n      float visibility=textureLod(lighting,uv,.0).r;\r\n      occluded+=(1.-visibility*visibility)*exp(-.093*interval.x);\r\n    }\r\n    float path=occluded*len/float(n);\r\n    float strength=rays*haze*path;\r\n    float forward=pow(max(0.,mu),8.);\r\n    rad*=exp(-min(1.37,strength*(.079+forward*.103)*(.66+.34*T)));\r\n    rad+=direct*rays*haze*(.0003+.0056*forward)\r\n           *max(0.,len-path)*exp(-.086*path);\r\n  }\r\n  return rad;\r\n}\r\n\r\nvec3 labBackground(){\r\n  vec2 xy=gl_FragCoord.xy/resolution, p=(xy-.5)*vec2(resolution.x/resolution.y,1.);\r\n  float dots=1.-smoothstep(.4,1.24,length(mod(gl_FragCoord.xy,28.)-14.));\r\n  float g=exp(-3.7*dot(p,p));\r\n  return vec3(.015,.026,.051)+vec3(.031,.075,.104)*g+vec3(.11,.15,.18)*dots*.70;\r\n}\r\n\r\n// SDF isopleths, clipped voxel sections and irradiance with light paths.\r\nvec3 inspectVolume(vec3 rd,float jitter){\r\n  vec2 hit=intersect(eye,rd);\r\n  float t=hit.x,T=1.;\r\n  vec3 result=vec3(0.);\r\n  vec3 cyan=vec3(.16,.7,.99),ivory=vec3(.85,.99,1.),gold=vec3(1.,.42,.095);\r\n  vec3 start=eye;\r\n  float plane=origin.z+(cutPlane-.5)*span.z;\r\n  float crossing=abs(rd.z)>.0001?(plane-eye.z)/rd.z:-1.;\r\n  vec3 hitP=eye+rd*crossing;\r\n  bool cut=diagnostic==2&&cutPlane>0.;\r\n  if(cut&&rd.z>0.)t=max(t,crossing);\r\n  if(cut&&rd.z<0.)hit.y=min(hit.y,crossing);\r\n  vec3 beamDir=normalize(cross(sun,vec3(0.,0.,1.))+vec3(1e-7));\r\n  float q=dot(beamDir,eye-origin);\r\n  float b=dot(beamDir,rd);\r\n  for(int i=0;i<282;i++){\r\n    if(t>=hit.y||T<.006||t>39.)break;\r\n    vec3 v=eye+rd*t;\r\n    if(diagnostic==1){\r\n      float d=macro(v);\r\n      if(d>-.002){\r\n        vec2 e=vec2(.039,0.);\r\n        vec3 n=normalize(vec3(macro(v-e.xyy)-macro(v+e.xyy),\r\n                    macro(v-e.yxy)-macro(v+e.yxy),macro(v-e.yyx)-macro(v+e.yyx))+1e-6);\r\n        float rim=pow(1.-abs(dot(rd,n)),2.);\r\n        float width=max(.002,t/resolution.y)*1.16;\r\n        float h=v.y+.03*v.z;\r\n        float curve=abs(fract(h*12.+.5)-.5)/12.;\r\n        float isoline=1.-smoothstep(width*.11,width*.88,curve);\r\n        float major=1.-smoothstep(width*.18,width,abs(fract(3.*h+.5)-.5)/3.);\r\n        float intensity=pow(max(.0,.5+.5*dot(n,normalize(vec3(.33,.72,-.7)))),2.);\r\n        float edge=exp(-abs(v.y-origin.y-(cutPlane-.5)*span.y)*10.);\r\n        vec3 tint=mix(cyan,ivory,intensity);\r\n        vec3 lit=tint*(.038+intensity*.21+rim*.44)\r\n          +mix(tint,gold,edge)*(isoline*(.5+.37*intensity)+.46*major)+gold*edge*(.65+.3*rim);\r\n        result=lit;T=0.;break;\r\n      }\r\n      t+=max(.003,-d*.65);\r\n      continue;\r\n    }\r\n    float ds=.037+.002*t;\r\n    vec3 p=advect(v+jitter*ds*rd);\r\n    vec3 uv=coord(p);\r\n    float d=textureLod(field,uv,0.).r-.5;\r\n    if(diagnostic==2&&d<-.24){t+=max(ds,-d*.45);continue;}\r\n    if(abs(d)<.35)d=boundary(p,d,true);\r\n    float k=mask(d);\r\n    vec4 cache=textureLod(lighting,uv,0.);\r\n    float depth=(1./max(.015,cache.r)-1.)/.24;\r\n    float vis=exp(-.21*depth);\r\n    vec3 c;\r\n    float tau;\r\n    if(diagnostic==2){\r\n      float rim=smoothstep(.0,.32,d);\r\n      c=mix(cyan*.45,ivory,rim)*(.67+.81*vis);\r\n      c+=gold*.42*cache.b;\r\n      tau=k*ds*1.35;\r\n    }else{\r\n      // A sheet of parallel test rays in the plane spanned by the sun\r\n      // and its projected normal. Beam energy is the cached transmission.\r\n      vec3 orth=cross(beamDir,sun);\r\n      float sheet=exp(-abs(dot(orth,v-origin))*6.);\r\n      float axis=(q+b*t)*5.25;\r\n      float lines=pow(.5+.5*cos(axis*6.283185),9.);\r\n      float lengthwise=dot(sun,v-origin);\r\n      float glint=pow(.5+.5*cos(lengthwise*4.4+seconds*2.2+floor(axis+.5)*17.),7.);\r\n      float leak=exp(-depth);\r\n      float beam=lines*sheet*(.52+1.26*glint)*leak;\r\n      float density=k*8.5;\r\n      float vapour=(.044+.07*sheet)*vis*(1.-k);\r\n      tau=ds*(density+vapour);\r\n      c=mix(vec3(.05,.061,.14),cyan*.59,vis);\r\n      c+=(ivory*.59+gold*.85)*leak*k;\r\n      result+=T*ds*(gold+.28*ivory)*beam*3.14;\r\n    }\r\n    float a=T*(1.-exp(-tau));\r\n    result+=a*c;T-=a;\r\n    t+=ds;\r\n  }\r\n  vec3 color=result+labBackground()*T;\r\n  if(cut&&crossing>=0.){\r\n    vec3 uv=coord(hitP);\r\n    vec2 halfWidth=abs(uv.xy-.5);\r\n    if(max(halfWidth.x,halfWidth.y)<.482){\r\n      // The section is evaluated at the intersection, independent of step jitter.\r\n      vec3 pos=advect(hitP);\r\n      float d=textureLod(field,coord(pos),0.).r-.5;\r\n      if(abs(d)<.38)d=boundary(pos,d,true);\r\n      float rho=mask(d);\r\n      float levels=.5+.5*cos(99.*d);\r\n      float iso=pow(levels,5.);\r\n      vec2 gr=abs(fract(hitP.xy*4.+.5)-.5);\r\n      float grid=(1.-smoothstep(.015,.042,min(gr.x,gr.y)));\r\n      float mark=step(.480,max(halfWidth.x,halfWidth.y));\r\n      vec3 scan=gold*(.11*grid+.015+mark*.52);\r\n      vec3 probe=mix(vec3(.51,.062,.024),gold+.43*ivory,smoothstep(.02,.48,d));\r\n      float weight=rd.z>0.?1.:T;\r\n      color+=weight*scan;\r\n      color=mix(color,probe+iso*.32*ivory+grid*.11,min(.98,weight*(.17+.82*rho)*smoothstep(-.028,.034,d)));\r\n      color+=weight*exp(-abs(d)*72.)*vec3(1.,.65,.27);\r\n    }\r\n  }\r\n  return color;\r\n}\r\n\r\n// Compress the upper stops gently. Encode the history before quantization.\r\nvec3 film(vec3 x){\r\n  x*=exp2(exposure);\r\n  vec3 v=x*(1.32*x+.159)/(x*(1.32*x+.95)+.224);\r\n  return pow(max(v,vec3(0.)),vec3(.48));\r\n}\r\nvoid main(){\r\n  vec2 uv=(2.*(gl_FragCoord.xy+subpixel)-resolution)/resolution.y;\r\n  uv=mat2(cos(roll),sin(roll),-sin(roll),cos(roll))*uv;\r\n  vec3 front=vec3(sin(angles.x),0.,cos(angles.x));\r\n  vec3 right=vec3(front.z,0.,-front.x);\r\n  vec3 up=UP*cos(angles.y)-front*sin(angles.y);\r\n  vec3 rd=normalize(front*cos(angles.y)+UP*sin(angles.y)+tan(fov*.5)*(uv.x*right+uv.y*up));\r\n  // Cielo: the card's own panorama. Azimuth is linear across the width, the tangent of the\r\n  // elevation linear up the height, so the sun and moon sit where the card puts them.\r\n  if(panorama>0.){\r\n    vec2 st=(gl_FragCoord.xy+subpixel)/resolution;\r\n    float az=(st.x-.5)*panorama;\r\n    rd=normalize(front*cos(az)+right*sin(az)+UP*mix(band.x,band.y,st.y));\r\n  }\r\n  float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+sequence);\r\n  float mu=clamp(dot(rd,sun),-1.,1.);\r\n  vec3 air;\r\n  vec3 bg=skyLight(rd,mu,air);\r\n  float transmittance=0.;\r\n  vec3 color;\r\n  float edgeX=gl_FragCoord.x-resolution.x*reveal;\r\n  if(diagnostic>=5&&edgeX<0.){\r\n    color=labBackground();\r\n  }else if(diagnostic>0&&diagnostic<4&&edgeX<0.){\r\n    color=inspectVolume(rd,jitter);\r\n  }else{\r\n    vec3 rad=integrate(rd,mu,jitter,bg,air,transmittance);\r\n    vec2 edge=gl_FragCoord.xy/resolution-.5;\r\n    color=film(rad*(1.-.47*dot(edge,edge)));\r\n  }\r\n  if(diagnostic>0&&reveal>0.&&reveal<1.&&abs(edgeX)<1.)color=vec3(1.);\r\n  vec4 old=textureLod(history,gl_FragCoord.xy/resolution,0.);\r\n  frag=mix(vec4(color,transmittance),old,blend)+vec4(vec3((jitter-.5)/255.),0.);\r\n}\r\n" } };
 })();
 
 // ---- 58-epic.js ----
@@ -6524,6 +6611,8 @@ class CieloWeatherCard extends HTMLElement {
     merged.clock_style = CLOCK_STYLES.includes(merged.clock_style) ? merged.clock_style : DEFAULTS.clock_style;
     merged.clock_size = CLOCK_SIZES.includes(merged.clock_size) ? merged.clock_size : DEFAULTS.clock_size;
     merged.weather_position = WEATHER_POSITIONS.includes(merged.weather_position) ? merged.weather_position : DEFAULTS.weather_position;
+    merged.language = normalizeLanguage(merged.language);
+    merged.time_format = TIME_FORMATS.includes(merged.time_format) ? merged.time_format : DEFAULTS.time_format;
     if (!Array.isArray(merged.metrics)) merged.metrics = DEFAULTS.metrics.slice();
     const sensors = {};
     if (config.sensors && typeof config.sensors === "object") {
@@ -6538,6 +6627,7 @@ class CieloWeatherCard extends HTMLElement {
     // Start loading the cached/baked epic noise volume immediately so Epic is ready at mount.
     if (merged.quality === "epic") epicCells();
     this._config = merged;
+    this._lh = localizedHass(this._hass, merged);
     if (newQuality) {
       this._cinemaOff = false;
       this._epicOff = false;
@@ -6566,6 +6656,7 @@ class CieloWeatherCard extends HTMLElement {
     const old = this._hass;
     this._hass = hass;
     if (!this._config) return;
+    this._lh = localizedHass(hass, this._config);
     this._maybeSubscribe(old);
     if (!old || this._changed(old, hass)) this._updateAll();
     else if (this._extrasChanged(old, hass)) this._renderExtras();
@@ -7450,7 +7541,7 @@ class CieloWeatherCard extends HTMLElement {
 
   _fmtTemp(v) {
     if (v === undefined) return "-";
-    return this._bidi(`${formatNumber(this._hass, v, clamp(Number(this._config.decimals) || 0, 0, 2))}°`);
+    return this._bidi(`${formatNumber(this._lh, v, clamp(Number(this._config.decimals) || 0, 0, 2))}°`);
   }
 
   // Isolate numbers and units only in right-to-left layouts, so left-to-right output is unchanged.
@@ -7460,11 +7551,12 @@ class CieloWeatherCard extends HTMLElement {
 
   _condLabel(cond) {
     if (!cond) return "";
-    const hass = this._hass;
+    const hass = this._lh;
     const so = this._model?.so;
-    if (so && typeof hass.formatEntityState === "function") {
+    // Home Assistant's condition names are always in its own language; when the language option differs, use the bundled cond_* strings instead.
+    if (so && baseLang(hass) === baseLang(this._hass) && typeof this._hass.formatEntityState === "function") {
       try {
-        const s = hass.formatEntityState(so, cond);
+        const s = this._hass.formatEntityState(so, cond);
         if (s && s !== cond) return s;
       } catch (err) {
         /* Fall back to bundled condition strings. */
@@ -7475,9 +7567,9 @@ class CieloWeatherCard extends HTMLElement {
 
   _dayName(key, ms, style = "long") {
     const m = this._model;
-    if (key === m.todayKey) return t(this._hass, "today");
-    if (key === m.tomorrowKey && style === "long") return t(this._hass, "tomorrow");
-    return capitalize(formatWeekday(ms, this._hass, style));
+    if (key === m.todayKey) return t(this._lh, "today");
+    if (key === m.tomorrowKey && style === "long") return t(this._lh, "tomorrow");
+    return capitalize(formatWeekday(ms, this._lh, style));
   }
 
   // DOM rendering
@@ -7485,14 +7577,17 @@ class CieloWeatherCard extends HTMLElement {
   _updateAll() {
     if (!this._els || !this._hass || !this._config) return;
     const e = this._els;
-    this._rtl = getComputedStyle(this).direction === "rtl";
+    // Language option must set the layout direction, as it would otherwise follow Home Assistant's language which may differ from the card's language.
+    if (this._config.language !== "auto") e.wrap.setAttribute("dir", RTL_LANGUAGES.has(langOf(this._lh)) ? "rtl" : "ltr");
+    else e.wrap.removeAttribute("dir");
+    this._rtl = getComputedStyle(e.wrap).direction === "rtl";
     e.wrap.classList.toggle("rtl", this._rtl);
     const id = this._config.entity;
     const so = id ? this._hass.states[id] : null;
     if (!so) {
       e.wrap.classList.add("missing");
       e.alert.hidden = false;
-      e.alert.firstElementChild.textContent = id ? t(this._hass, "entity_missing", { entity: id }) : t(this._hass, "no_entity");
+      e.alert.firstElementChild.textContent = id ? t(this._lh, "entity_missing", { entity: id }) : t(this._lh, "no_entity");
       this._model = null;
       return;
     }
@@ -7515,7 +7610,7 @@ class CieloWeatherCard extends HTMLElement {
       this._setSkyTarget(f);
       return;
     }
-    const hass = this._hass;
+    const hass = this._lh;
     const m = this._model;
     const e = this._els;
     const v = f.v;
@@ -7561,7 +7656,7 @@ class CieloWeatherCard extends HTMLElement {
   }
 
   _updateClock(f) {
-    const hass = this._hass;
+    const hass = this._lh;
     const e = this._els;
     const style = this._config.clock_style;
     const kind = f?.kind || "now";
@@ -7679,7 +7774,7 @@ class CieloWeatherCard extends HTMLElement {
   _stateText(so) {
     const hass = this._hass;
     if (so && typeof hass.formatEntityState === "function") return hass.formatEntityState(so);
-    if (!so || NO_VALUE.has(so.state)) return t(hass, so?.state === "unknown" ? "cond_unknown" : "cond_unavailable");
+    if (!so || NO_VALUE.has(so.state)) return t(this._lh, so?.state === "unknown" ? "cond_unknown" : "cond_unavailable");
     const unit = so.attributes?.unit_of_measurement;
     return unit ? `${so.state} ${unit}` : so.state;
   }
@@ -7698,7 +7793,7 @@ class CieloWeatherCard extends HTMLElement {
   }
 
   _chip(key, f) {
-    const hass = this._hass;
+    const hass = this._lh;
     const v = f.v;
     const u = this._model.units;
     const n = (x, d = 0) => formatNumber(hass, x, d);
@@ -7823,7 +7918,7 @@ class CieloWeatherCard extends HTMLElement {
     if (win.empty) {
       e.graph.hidden = true;
       e.graphEmpty.hidden = false;
-      e.graphEmpty.textContent = t(this._hass, "hourly_missing");
+      e.graphEmpty.textContent = t(this._lh, "hourly_missing");
       this._graph = null;
       this._win = null;
       this._graphKey = null;
@@ -7833,7 +7928,7 @@ class CieloWeatherCard extends HTMLElement {
     e.graphEmpty.hidden = true;
     const width = Math.round(e.graph.clientWidth || e.card.clientWidth || 360);
     const m = this._model;
-    const hass = this._hass;
+    const hass = this._lh;
     const key = [win.mode, win.t0, win.t1, width, langOf(hass), hass.locale?.time_format, hass.locale?.number_format, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp].join("|");
     this._win = win;
     if (key === this._graphKey && this._graph) return;
@@ -7876,7 +7971,7 @@ class CieloWeatherCard extends HTMLElement {
     const gr = this._graph;
     const ce = this._cursorEls;
     if (!gr || !ce || !f || !this._win) return;
-    const hass = this._hass;
+    const hass = this._lh;
     const g = this._els.graph;
     let tc = null;
     if (f.kind === "time") tc = f.t;
@@ -7914,7 +8009,7 @@ class CieloWeatherCard extends HTMLElement {
       this._dailyHtml = "";
       return;
     }
-    const hass = this._hass;
+    const hass = this._lh;
     const unit = m.units.temp;
     const highs = m.days.map((d) => d.high).filter((v) => v !== undefined);
     const lows = m.days.map((d) => (d.low !== undefined ? d.low : d.high)).filter((v) => v !== undefined);
@@ -8667,6 +8762,8 @@ function editorSchema(hass, config) {
   const showClock = config?.show_clock !== undefined ? Boolean(config.show_clock) : kiosk;
   const showExtras = kiosk && config?.weather_position !== "top";
   const opt = (prefix, values) => values.map((value) => ({ value, label: t(hass, `${prefix}_${value}`) }));
+  // Reuse the shared "Automatic" label.
+  const autoOption = { value: "auto", label: t(hass, "quality_auto") };
   return [
     { name: "entity", required: true, selector: { entity: { filter: { domain: "weather" } } } },
     {
@@ -8727,6 +8824,30 @@ function editorSchema(hass, config) {
             { name: "hours_to_show", selector: { number: { min: 6, max: 72, step: 1, mode: "box" } } },
             { name: "forecast_days", selector: { number: { min: 1, max: 14, step: 1, mode: "box" } } },
             { name: "decimals", selector: { number: { min: 0, max: 2, step: 1, mode: "box" } } },
+          ],
+        },
+        {
+          type: "grid",
+          name: "",
+          schema: [
+            {
+              name: "language",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [autoOption, ...Object.keys(STRINGS).map((value) => ({ value, label: LANGUAGE_NAMES[value] || value }))],
+                },
+              },
+            },
+            {
+              name: "time_format",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [autoOption, { value: "12h", label: "12h" }, { value: "24h", label: "24h" }]
+                }
+              },
+            },
           ],
         },
       ],
