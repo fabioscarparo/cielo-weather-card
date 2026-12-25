@@ -554,8 +554,9 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   .day { flex-basis: 56px; }
   .track { height: 60px; }
 }
-/* Right-to-left languages. The layout mirrors with the page direction; numbers, clocks and the
-   hourly graph's time axis stay left-to-right, and asymmetric physical details are mirrored. */
+/* Right-to-left languages. The layout mirrors with the page direction; numbers and clocks stay
+   left-to-right, the hourly graph mirrors its own coordinates (see buildGraph), and asymmetric
+   physical details are mirrored. */
 .temp, .ctime, .cstack, .cflip, .graph { direction: ltr; }
 .wrap.rtl .scrim { background: radial-gradient(130% 100% at 100% 0%, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 62%); }
 .wrap.rtl.kiosk .scrim { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 45%), radial-gradient(110% 80% at 100% 0%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 60%); }
@@ -2124,7 +2125,7 @@ class CieloWeatherCard extends HTMLElement {
     const width = Math.round(e.graph.clientWidth || e.card.clientWidth || 360);
     const m = this._model;
     const hass = this._lh;
-    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp].join("|");
+    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp, this._rtl ? "rtl" : ""].join("|");
     this._win = win;
     if (key === this._graphKey && this._graph) return;
     this._graphKey = key;
@@ -2151,6 +2152,7 @@ class CieloWeatherCard extends HTMLElement {
       nights: showNights ? nightIntervals(win.t0, win.t1, m.lat, m.lon) : [],
       events: win.mode === "hourly" ? sunEvents(win.t0, win.t1, m.lat, m.lon) : [],
       labels: { now: t(hass, "now"), sunrise: t(hass, "sunrise"), sunset: t(hass, "sunset") },
+      rtl: !!this._rtl,
     });
     if (!this._graph) {
       e.graph.innerHTML = "";
@@ -2273,8 +2275,11 @@ class CieloWeatherCard extends HTMLElement {
     let i = pts.findIndex((p) => p.t >= curT - 1800000);
     if (i < 0) i = 0;
     let next = null;
-    if (ev.key === "ArrowRight" || ev.key === "ArrowUp") next = Math.min(i + 1, pts.length - 1);
-    else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") next = Math.max(i - 1, 0);
+    // The arrows follow the drawn axis: later hours are to the left in right-to-left languages.
+    const later = ev.key === (this._rtl ? "ArrowLeft" : "ArrowRight") || ev.key === "ArrowUp";
+    const earlier = ev.key === (this._rtl ? "ArrowRight" : "ArrowLeft") || ev.key === "ArrowDown";
+    if (later) next = Math.min(i + 1, pts.length - 1);
+    else if (earlier) next = Math.max(i - 1, 0);
     else if (ev.key === "Home") next = 0;
     else if (ev.key === "End") next = pts.length - 1;
     else if (ev.key === "Escape") {
@@ -2284,7 +2289,7 @@ class CieloWeatherCard extends HTMLElement {
     }
     if (next === null) return;
     ev.preventDefault();
-    if (!this._sel && ev.key.startsWith("Arrow") && this._lastFocus?.kind === "now") next = Math.min(i + (ev.key === "ArrowRight" || ev.key === "ArrowUp" ? 1 : 0), pts.length - 1);
+    if (!this._sel && ev.key.startsWith("Arrow") && this._lastFocus?.kind === "now") next = Math.min(i + (later ? 1 : 0), pts.length - 1);
     this._sel = { t: pts[next].t };
     this._touch();
     this._updateFocus();

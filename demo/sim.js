@@ -253,6 +253,8 @@ export class DemoHass {
         attributes: { friendly_name: "Alarm", icon: "mdi:shield-home" },
       },
     };
+    // Home Assistant sets the page direction from the language; here only the cards follow it.
+    this.card.dir = lang === "he" ? "rtl" : "ltr";
     this.card.hass = {
       states: { "weather.demo": this.sim.state, ...extraStates },
       entities: {},

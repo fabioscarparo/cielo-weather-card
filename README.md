@@ -336,7 +336,7 @@ scenery: hills
 ### Controls
 
 - **Tap action & more-info**: tap the sky to run `tap_action` (`more-info` by default, or `navigate`, `url`, `perform-action`, `assist`, or `none`). Metric badges still open their history dialog (`sensors:` overrides open that sensor's own), and each of the `extra_entities` opens its own.
-- **Scrub through the hours**: drag across the temperature curve or step with the arrow keys.
+- **Scrub through the hours**: drag across the temperature curve or step with the arrow keys. In right-to-left languages the hours run from right to left.
 - **Inspect another day**: tap any day in the forecast strip to preview midday conditions, then tap **Now** to return.
 - **Auto-reset**: returns automatically to live conditions after 45 seconds of inactivity.
 

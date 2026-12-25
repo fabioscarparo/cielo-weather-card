@@ -557,6 +557,38 @@ test("switching regional language redraws the hourly graph immediately", () => {
   assert.notEqual(gbSvg, usSvg);
 });
 
+test("the arrow keys follow the direction the hourly graph is drawn in", () => {
+  const press = (rtl, key) => {
+    const { card } = setup();
+    card._rtl = rtl;
+    card._graph = {};
+    card._graphPoints = [0, 1, 2, 3].map((h) => ({ t: h * HOUR }));
+    card._sel = { t: HOUR };
+    card._onGraphKey({ key, preventDefault() {} });
+    return card._sel.t / HOUR;
+  };
+  assert.deepEqual(["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].map((k) => press(false, k)), [2, 0, 2, 0, 0, 3]);
+  assert.deepEqual(["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].map((k) => press(true, k)), [0, 2, 2, 0, 0, 3]);
+});
+
+test("a change of direction redraws the hourly graph", () => {
+  const { ctx, card } = setup();
+  const t0 = Date.UTC(2026, 11, 22, 12, 0);
+  const points = [0, 3, 6].map((h) => ({ t: t0 + h * HOUR, temp: 10 + h, cond: "sunny", isDay: true }));
+  card._els.hourly = {};
+  card._els.graph = { clientWidth: 400, innerHTML: "", querySelector: () => ({ querySelector: () => ({}) }), setAttribute() {} };
+  card._els.graphEmpty = {};
+  card._graphWindow = () => ({ mode: "hourly", t0, t1: t0 + 6 * HOUR, points });
+  card._model = { now: t0, lat: 41.9, lon: 12.5, units: { temp: "°C" } };
+  card._lh = ctx.localizedHass({ language: "en", locale: { language: "en" }, config: { time_zone: "UTC" } }, card._config);
+  card._rtl = false;
+  card._renderGraph();
+  assert.equal(card._graph.xOf(t0), 18);
+  card._rtl = true;
+  card._renderGraph();
+  assert.equal(card._graph.xOf(t0), 382);
+});
+
 test("tap_action runs custom actions on the sky, defaults to more-info, and disables on none", () => {
   const { ctx, card } = setup();
   ctx.CustomEvent = class {

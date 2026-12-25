@@ -6099,7 +6099,9 @@ function monotoneAt(xs, ys, m, x) {
 
 // Builds the hourly graph markup and coordinate transforms for the given data window.
 // Options: { uid, width, points, t0, t1, now, unit, fmtTemp, fmtHour, fmtTime,
-//            hourOf, nights, events, labels }
+//            hourOf, nights, events, labels, rtl }
+// Everything is laid out with time running left to right; with `rtl` each x is mirrored only when
+// it is drawn or handed out, so labels collide and drop out the same way in both directions.
 function buildGraph(o) {
   const W = Math.max(o.width, 120);
   const pts = o.points.filter((p) => p.temp !== undefined);
@@ -6107,6 +6109,7 @@ function buildGraph(o) {
   const left = G.pad;
   const right = W - G.pad;
   const span = Math.max(o.t1 - o.t0, 1);
+  const at = (x) => (o.rtl ? W - x : x);
   const xOf = (t) => left + ((t - o.t0) / span) * (right - left);
   const tOf = (x) => o.t0 + ((clamp(x, left, right) - left) / (right - left)) * span;
 
@@ -6123,7 +6126,7 @@ function buildGraph(o) {
   const xs = pts.map((p) => xOf(p.t));
   const ys = pts.map((p) => yOf(p.temp));
   const ms = monotoneSlopes(xs, ys);
-  const path = monotonePath(xs, ys, ms);
+  const path = monotonePath(xs.map(at), ys, o.rtl ? ms.map((m) => -m) : ms);
 
   // Align axis labels to clean clock multiples on hourly series, or to actual slots on sparse
   // twice_daily / daily series so multi-day points are never skipped by modulo checks.
@@ -6166,7 +6169,7 @@ function buildGraph(o) {
     const x1 = Math.max(xOf(a), left - 8);
     const x2 = Math.min(xOf(b), right + 8);
     if (x2 - x1 < 1) continue;
-    out += `<rect class="night" x="${x1.toFixed(1)}" y="${G.bandTop}" width="${(x2 - x1).toFixed(1)}" height="${G.bandBottom - G.bandTop}" rx="8"/>`;
+    out += `<rect class="night" x="${(o.rtl ? at(x2) : x1).toFixed(1)}" y="${G.bandTop}" width="${(x2 - x1).toFixed(1)}" height="${G.bandBottom - G.bandTop}" rx="8"/>`;
   }
 
   // Precipitation probability (or normalized volume) bars along the baseline.
@@ -6176,11 +6179,11 @@ function buildGraph(o) {
     let k = p.prob !== undefined ? p.prob / 100 : p.precip !== undefined ? Math.min(p.precip / maxPrecip, 1) : 0;
     if (!(k > 0.005)) return;
     const h = Math.max(2, k * G.barMax);
-    out += `<rect class="bar" x="${(xs[i] - barW / 2).toFixed(1)}" y="${(G.barBase - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2, barW / 2).toFixed(1)}"/>`;
+    out += `<rect class="bar" x="${(at(xs[i]) - barW / 2).toFixed(1)}" y="${(G.barBase - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2, barW / 2).toFixed(1)}"/>`;
   });
   out += `<line class="baseline" x1="${left - 6}" x2="${right + 6}" y1="${G.barBase + 0.5}" y2="${G.barBase + 0.5}"/>`;
 
-  const areaPath = `${path}L${xs[xs.length - 1].toFixed(1)},${G.barBase}L${xs[0].toFixed(1)},${G.barBase}Z`;
+  const areaPath = `${path}L${at(xs[xs.length - 1]).toFixed(1)},${G.barBase}L${at(xs[0]).toFixed(1)},${G.barBase}Z`;
   out += `<path class="area" d="${areaPath}" fill="url(#${id("t")})" mask="url(#${id("m")})"/>`;
   out += `<path class="curve" d="${path}" stroke="url(#${id("t")})"/>`;
 
@@ -6200,8 +6203,8 @@ function buildGraph(o) {
     const i = labeled[li];
     const p = pts[i];
     const x = xs[i];
-    out += weatherIcon(p.cond, p.night, { size: G.iconSize, x: x - G.iconSize / 2, y: G.iconY, animate: false });
-    out += `<text class="tl" x="${x.toFixed(1)}" y="${(ys[i] - 9).toFixed(1)}">${escapeHtml(o.fmtTemp(p.temp))}</text>`;
+    out += weatherIcon(p.cond, p.night, { size: G.iconSize, x: at(x) - G.iconSize / 2, y: G.iconY, animate: false });
+    out += `<text class="tl" x="${at(x).toFixed(1)}" y="${(ys[i] - 9).toFixed(1)}">${escapeHtml(o.fmtTemp(p.temp))}</text>`;
     const isNow = i === 0 && o.now >= p.t - 1800000 && o.now < p.t + 3600000;
     let label;
     if (isNow) {
@@ -6220,16 +6223,16 @@ function buildGraph(o) {
     prevDayKey = p.key;
     if (sparse || i === labeled[0] || !sunEvents.some((e) => e.label && Math.abs(e.x - x) < 40)) {
       const lx = i === 0 && label.length >= 5 ? Math.max(x, 24) : x;
-      out += `<text class="hl${i === 0 ? " first" : ""}" x="${lx.toFixed(1)}" y="${G.axisY}">${escapeHtml(label)}</text>`;
+      out += `<text class="hl${i === 0 ? " first" : ""}" x="${at(lx).toFixed(1)}" y="${G.axisY}">${escapeHtml(label)}</text>`;
     }
     if (p.prob !== undefined && p.prob >= 20) {
       const k = p.prob / 100;
-      out += `<text class="pl" x="${x.toFixed(1)}" y="${(G.barBase - Math.max(2, k * G.barMax) - 3).toFixed(1)}">${escapeHtml(`${Math.round(p.prob)}%`)}</text>`;
+      out += `<text class="pl" x="${at(x).toFixed(1)}" y="${(G.barBase - Math.max(2, k * G.barMax) - 3).toFixed(1)}">${escapeHtml(`${Math.round(p.prob)}%`)}</text>`;
     }
   }
 
   for (const e of sunEvents) {
-    const x = e.x;
+    const x = at(e.x);
     const up = e.type === "rise";
     const time = escapeHtml(o.fmtTime(e.t));
     out += `<g class="sunmark" transform="translate(${x.toFixed(1)} ${G.barBase})"><title>${escapeHtml(up ? o.labels.sunrise : o.labels.sunset)} ${time}</title><path d="M-6 0a6 6 0 0 1 12 0"/><path class="arrowhead" d="${up ? "M-2.6 -9.2l2.6-2.6 2.6 2.6" : "M-2.6 -11.8l2.6 2.6 2.6-2.6"}"/></g>`;
@@ -6238,7 +6241,7 @@ function buildGraph(o) {
 
   if (o.now >= o.t0 && o.now <= o.t1) {
     const x = xOf(o.now);
-    out += `<circle class="nowdot" cx="${x.toFixed(1)}" cy="${monotoneAt(xs, ys, ms, x).toFixed(1)}" r="3.5"/>`;
+    out += `<circle class="nowdot" cx="${at(x).toFixed(1)}" cy="${monotoneAt(xs, ys, ms, x).toFixed(1)}" r="3.5"/>`;
   }
 
   out += `<g class="cursor" style="display:none"><line x1="0" x2="0" y1="${G.bandTop}" y2="${G.barBase}"/><circle class="cdot" cx="0" cy="0" r="5.5"/><g class="cpill"><rect x="-26" y="${G.axisY - 13}" width="52" height="18" rx="9"/><text x="0" y="${G.axisY}"></text></g></g>`;
@@ -6246,9 +6249,9 @@ function buildGraph(o) {
 
   return {
     svg: out,
-    xOf,
-    tOf,
-    yAt: (x) => monotoneAt(xs, ys, ms, x),
+    xOf: (t) => at(xOf(t)),
+    tOf: (x) => tOf(at(x)),
+    yAt: (x) => monotoneAt(xs, ys, ms, at(x)),
     left,
     right,
     width: W,
@@ -6812,8 +6815,9 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   .day { flex-basis: 56px; }
   .track { height: 60px; }
 }
-/* Right-to-left languages. The layout mirrors with the page direction; numbers, clocks and the
-   hourly graph's time axis stay left-to-right, and asymmetric physical details are mirrored. */
+/* Right-to-left languages. The layout mirrors with the page direction; numbers and clocks stay
+   left-to-right, the hourly graph mirrors its own coordinates (see buildGraph), and asymmetric
+   physical details are mirrored. */
 .temp, .ctime, .cstack, .cflip, .graph { direction: ltr; }
 .wrap.rtl .scrim { background: radial-gradient(130% 100% at 100% 0%, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 62%); }
 .wrap.rtl.kiosk .scrim { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 45%), radial-gradient(110% 80% at 100% 0%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 60%); }
@@ -8382,7 +8386,7 @@ class CieloWeatherCard extends HTMLElement {
     const width = Math.round(e.graph.clientWidth || e.card.clientWidth || 360);
     const m = this._model;
     const hass = this._lh;
-    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp].join("|");
+    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp, this._rtl ? "rtl" : ""].join("|");
     this._win = win;
     if (key === this._graphKey && this._graph) return;
     this._graphKey = key;
@@ -8409,6 +8413,7 @@ class CieloWeatherCard extends HTMLElement {
       nights: showNights ? nightIntervals(win.t0, win.t1, m.lat, m.lon) : [],
       events: win.mode === "hourly" ? sunEvents(win.t0, win.t1, m.lat, m.lon) : [],
       labels: { now: t(hass, "now"), sunrise: t(hass, "sunrise"), sunset: t(hass, "sunset") },
+      rtl: !!this._rtl,
     });
     if (!this._graph) {
       e.graph.innerHTML = "";
@@ -8531,8 +8536,11 @@ class CieloWeatherCard extends HTMLElement {
     let i = pts.findIndex((p) => p.t >= curT - 1800000);
     if (i < 0) i = 0;
     let next = null;
-    if (ev.key === "ArrowRight" || ev.key === "ArrowUp") next = Math.min(i + 1, pts.length - 1);
-    else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") next = Math.max(i - 1, 0);
+    // The arrows follow the drawn axis: later hours are to the left in right-to-left languages.
+    const later = ev.key === (this._rtl ? "ArrowLeft" : "ArrowRight") || ev.key === "ArrowUp";
+    const earlier = ev.key === (this._rtl ? "ArrowRight" : "ArrowLeft") || ev.key === "ArrowDown";
+    if (later) next = Math.min(i + 1, pts.length - 1);
+    else if (earlier) next = Math.max(i - 1, 0);
     else if (ev.key === "Home") next = 0;
     else if (ev.key === "End") next = pts.length - 1;
     else if (ev.key === "Escape") {
@@ -8542,7 +8550,7 @@ class CieloWeatherCard extends HTMLElement {
     }
     if (next === null) return;
     ev.preventDefault();
-    if (!this._sel && ev.key.startsWith("Arrow") && this._lastFocus?.kind === "now") next = Math.min(i + (ev.key === "ArrowRight" || ev.key === "ArrowUp" ? 1 : 0), pts.length - 1);
+    if (!this._sel && ev.key.startsWith("Arrow") && this._lastFocus?.kind === "now") next = Math.min(i + (later ? 1 : 0), pts.length - 1);
     this._sel = { t: pts[next].t };
     this._touch();
     this._updateFocus();
