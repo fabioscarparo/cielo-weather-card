@@ -87,7 +87,7 @@ entity: weather.home
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/wall-dark.svg">
-  <img alt="Cielo Weather Card across nine global scenes: sunset in Rome, snowfall in Oslo, a partly cloudy night in Tokyo, a nighttime storm in Singapore, rain in London, midday winter light in Reykjavik, summer noon in Sydney, an evening thunderstorm in New York, and polar night in Longyearbyen" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/wall-light.svg">
+  <img alt="Cielo Weather Card across nine global scenes: sunset in Rome, snowfall in Oslo, a moonlit partly cloudy night in Tokyo, a nighttime storm in Singapore, rain in London, midday winter light in Reykjavik, summer noon in Sydney, an evening thunderstorm in New York, and the moon over the polar night in Longyearbyen" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/wall-light.svg">
 </picture>
 
 > Previews above are rendered by Cielo in `cinema` mode. The default `auto` tier uses lighter clouds so every device stays smooth; see [Quality tiers & Epic sky](#quality-tiers--epic-sky).
@@ -105,7 +105,7 @@ Clouds drift or race with the wind, rain and snow sweep across the horizon, and 
   <tr>
     <td align="center"><img alt="Snowflakes drifting through the low winter light of an Oslo afternoon" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/sky-snow.webp"><br><sub>Snowfall in Oslo</sub></td>
     <td align="center"><img alt="Clouds racing on a gale beneath the low winter sun of a Reykjavik noon" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/sky-wind.webp"><br><sub>Windy noon in Reykjavik</sub></td>
-    <td align="center"><img alt="Stars twinkling around a half moon above the dark hills of Longyearbyen during the polar night" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/sky-night.webp"><br><sub>Polar night in Longyearbyen</sub></td>
+    <td align="center"><img alt="Stars twinkling around a bright, nearly full moon above the dark hills of Longyearbyen during the polar night" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/sky-night.webp"><br><sub>Polar night in Longyearbyen</sub></td>
   </tr>
 </table>
 
@@ -136,7 +136,7 @@ layout: kiosk
 <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/kiosk-wall-dark.svg">
-  <img alt="Four wall panel displays showcasing sunset in Rome and a thunderstorm in New York in landscape, alongside snowfall in Oslo and night skies in Tokyo in portrait" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/kiosk-wall-light.svg">
+  <img alt="Four wall panel displays showcasing sunset in Rome and a thunderstorm in New York in landscape, alongside snowfall in Oslo and the moon over broken clouds in Tokyo in portrait" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/kiosk-wall-light.svg">
 </picture>
 </details>
 
