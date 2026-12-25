@@ -58,6 +58,7 @@ var SNOW_DAY = hexLin("#c9d3de");
 var SNOW_NIGHT = hexLin("#1d2330");
 var DUST = hexLin("#b0844f");
 var MOONLIGHT = [0.62, 0.7, 0.9];
+var DIFFUSE = [0.95, 1, 1.08];
 
 function v3mix(a, b, k) {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -95,16 +96,18 @@ function paletteAt(altDeg) {
 }
 
 // Computes camera framing oriented toward the equator (south in the northern hemisphere).
-// Compresses azimuth so sunrise and sunset remain inside the viewport margins, and
-// compresses elevation so solar noon stays visible within the card aspect ratio.
-function viewFrame(ms, lat, hfov) {
+// Compresses azimuth so rising and setting remain inside the viewport margins, and
+// compresses elevation so the highest point stays visible within the card aspect ratio.
+// The sun and the moon each get the frame of their own declination: the full moon rides high
+// in winter, when the sun's arc is low and narrow, and would leave a frame fitted to the sun.
+// Near new moon the two declinations meet, so the moon still sits next to the sun.
+function viewFrame(dec, lat, hfov) {
   var yaw = lat >= 0 ? Math.PI : 0;
-  var dec = sunCoords(astroDays(ms)).dec;
   var phi = lat * RAD;
   var x = Math.sin(dec) / Math.max(Math.cos(phi), 0.01);
   var riseAz = Math.acos(clamp(x, -1, 1));
   var dev = clamp(Math.abs(wrapPi(riseAz - yaw)), 35 * RAD, 170 * RAD);
-  var kAz = clamp((hfov * 0.5 * 0.84) / dev, 0.3, 1.25);
+  var kAz = clamp((hfov * 0.5 * 0.84) / dev, 0.12, 1.25);
   var noon = Math.PI / 2 - Math.abs(phi - dec);
   var kEl = noon > 0 ? Math.min(1, (25 * RAD) / noon) : 1;
   return { yaw: yaw, kAz: kAz, kEl: kEl };
@@ -120,9 +123,9 @@ function viewDir(az, alt, frame) {
 // Builds the shader target state for a timestamp and forecast sample.
 // Input: { t, lat, lon, hfov, cond, cloud (0..100), precip (mm/h), windMs, bearing, tempC }
 function buildSkyTarget(o) {
-  var frame = viewFrame(o.t, o.lat, o.hfov);
   var sun = sunPosition(o.t, o.lat, o.lon);
   var moon = moonPosition(o.t, o.lat, o.lon);
+  var frame = viewFrame(sun.dec, o.lat, o.hfov);
   var ill = moonIllumination(o.t);
   var altDeg = sun.alt / RAD;
   var moonAltDeg = moon.alt / RAD;
@@ -165,7 +168,7 @@ function buildSkyTarget(o) {
   var glow = v3scale(P.glow, P.glowK * (1 - 0.92 * overcast) * (1 - 0.5 * c.fog));
 
   var sunDir = viewDir(sun.az, sun.alt, frame);
-  var moonDir = viewDir(moon.az, moon.alt, frame);
+  var moonDir = viewDir(moon.az, moon.alt, viewFrame(moon.dec, o.lat, o.hfov));
 
   var sunI = P.lightK;
   var moonI = smooth(-2, 10, moonAltDeg) * ill.fraction * 0.16 * nightF;
@@ -174,6 +177,9 @@ function buildSkyTarget(o) {
   var w = sunI / (sunI + moonI + 1e-4);
   var lightDir = sunI + moonI > 1e-4 ? v3norm(v3mix(moonDir, sunDir, w)) : [0, 1, 0];
   var lightCol = v3scale(v3add(sunLight, moonLight), 1 - 0.6 * c.dark);
+  // A closed deck scatters the light until its color is gone. Without this a low winter sun
+  // tints rain and snow clouds brown.
+  lightCol = v3mix(lightCol, v3scale(DIFFUSE, v3lum(lightCol)), 0.9 * smooth(0.6, 0.92, cover));
 
   var ambTop = v3add(v3scale(zenith, 0.9), v3scale(horizon, 0.25));
   var ambBot = v3add(v3scale(horizon, 0.5), v3scale(zenith, 0.12));

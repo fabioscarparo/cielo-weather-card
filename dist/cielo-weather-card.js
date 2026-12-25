@@ -2930,7 +2930,9 @@ function sunPosition(ms, lat, lon) {
 function moonPosition(ms, lat, lon) {
   var d = astroDays(ms);
   var c = moonCoords(d);
-  return horizontalPosition(d, lat, lon, c.ra, c.dec);
+  var p = horizontalPosition(d, lat, lon, c.ra, c.dec);
+  p.dec = c.dec;
+  return p;
 }
 
 // Lunar illumination fraction [0, 1] and cycle phase [0, 1):
@@ -3066,6 +3068,7 @@ var SNOW_DAY = hexLin("#c9d3de");
 var SNOW_NIGHT = hexLin("#1d2330");
 var DUST = hexLin("#b0844f");
 var MOONLIGHT = [0.62, 0.7, 0.9];
+var DIFFUSE = [0.95, 1, 1.08];
 
 function v3mix(a, b, k) {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -3103,16 +3106,18 @@ function paletteAt(altDeg) {
 }
 
 // Computes camera framing oriented toward the equator (south in the northern hemisphere).
-// Compresses azimuth so sunrise and sunset remain inside the viewport margins, and
-// compresses elevation so solar noon stays visible within the card aspect ratio.
-function viewFrame(ms, lat, hfov) {
+// Compresses azimuth so rising and setting remain inside the viewport margins, and
+// compresses elevation so the highest point stays visible within the card aspect ratio.
+// The sun and the moon each get the frame of their own declination: the full moon rides high
+// in winter, when the sun's arc is low and narrow, and would leave a frame fitted to the sun.
+// Near new moon the two declinations meet, so the moon still sits next to the sun.
+function viewFrame(dec, lat, hfov) {
   var yaw = lat >= 0 ? Math.PI : 0;
-  var dec = sunCoords(astroDays(ms)).dec;
   var phi = lat * RAD;
   var x = Math.sin(dec) / Math.max(Math.cos(phi), 0.01);
   var riseAz = Math.acos(clamp(x, -1, 1));
   var dev = clamp(Math.abs(wrapPi(riseAz - yaw)), 35 * RAD, 170 * RAD);
-  var kAz = clamp((hfov * 0.5 * 0.84) / dev, 0.3, 1.25);
+  var kAz = clamp((hfov * 0.5 * 0.84) / dev, 0.12, 1.25);
   var noon = Math.PI / 2 - Math.abs(phi - dec);
   var kEl = noon > 0 ? Math.min(1, (25 * RAD) / noon) : 1;
   return { yaw: yaw, kAz: kAz, kEl: kEl };
@@ -3128,9 +3133,9 @@ function viewDir(az, alt, frame) {
 // Builds the shader target state for a timestamp and forecast sample.
 // Input: { t, lat, lon, hfov, cond, cloud (0..100), precip (mm/h), windMs, bearing, tempC }
 function buildSkyTarget(o) {
-  var frame = viewFrame(o.t, o.lat, o.hfov);
   var sun = sunPosition(o.t, o.lat, o.lon);
   var moon = moonPosition(o.t, o.lat, o.lon);
+  var frame = viewFrame(sun.dec, o.lat, o.hfov);
   var ill = moonIllumination(o.t);
   var altDeg = sun.alt / RAD;
   var moonAltDeg = moon.alt / RAD;
@@ -3173,7 +3178,7 @@ function buildSkyTarget(o) {
   var glow = v3scale(P.glow, P.glowK * (1 - 0.92 * overcast) * (1 - 0.5 * c.fog));
 
   var sunDir = viewDir(sun.az, sun.alt, frame);
-  var moonDir = viewDir(moon.az, moon.alt, frame);
+  var moonDir = viewDir(moon.az, moon.alt, viewFrame(moon.dec, o.lat, o.hfov));
 
   var sunI = P.lightK;
   var moonI = smooth(-2, 10, moonAltDeg) * ill.fraction * 0.16 * nightF;
@@ -3182,6 +3187,9 @@ function buildSkyTarget(o) {
   var w = sunI / (sunI + moonI + 1e-4);
   var lightDir = sunI + moonI > 1e-4 ? v3norm(v3mix(moonDir, sunDir, w)) : [0, 1, 0];
   var lightCol = v3scale(v3add(sunLight, moonLight), 1 - 0.6 * c.dark);
+  // A closed deck scatters the light until its color is gone. Without this a low winter sun
+  // tints rain and snow clouds brown.
+  lightCol = v3mix(lightCol, v3scale(DIFFUSE, v3lum(lightCol)), 0.9 * smooth(0.6, 0.92, cover));
 
   var ambTop = v3add(v3scale(zenith, 0.9), v3scale(horizon, 0.25));
   var ambBot = v3add(v3scale(horizon, 0.5), v3scale(zenith, 0.12));
@@ -3384,8 +3392,9 @@ vec3 softClip(vec3 c) {
 
 // Sky dome
 
-// Evaluates background sky radiance. Setting sharp = 0 omits the tight solar corona
-// so horizon samples reused for haze and fog do not stretch into a vertical glare band.
+// Evaluates background sky radiance. Setting sharp = 0 omits the tight solar and
+// lunar coronas, so horizon samples reused for haze and fog do not stretch into a vertical
+// glare band.
 vec3 skyColor(vec3 rd, float sharp) {
   float y = clamp(rd.y, 0.0, 1.0);
   float hy = 1.0 - y;
@@ -3405,7 +3414,7 @@ vec3 skyColor(vec3 rd, float sharp) {
   }
   if (uMoonVis > 0.001 && uMoonFrac > 0.001) {
     float mm = clamp(dot(rd, uMoonDir), 0.0, 1.0);
-    if (mm > 0.0001) c += vec3(0.5, 0.58, 0.75) * uMoonVis * uMoonFrac * (0.02 * pow(mm, 8.0) + 0.07 * pow(mm, 220.0));
+    if (mm > 0.0001) c += vec3(0.5, 0.58, 0.75) * uMoonVis * uMoonFrac * (0.02 * pow(mm, 8.0) + sharp * 0.07 * pow(mm, 220.0));
   }
   if (rd.y < 0.0) c = mix(uHorizon, uHorizon * 0.55, clamp(-rd.y * 5.0, 0.0, 1.0));
   return c;
@@ -3440,13 +3449,32 @@ vec3 milkyWay(float az, float hh) {
   return vec3(0.75, 0.8, 1.0) * band * smoothstep(0.35, 0.8, n) * 0.022;
 }
 
+// Offset of rd from the center c of the sun or the moon, in radians. The panorama stretches
+// with elevation, and on tall screens it is squeezed sideways: undoing both keeps discs round.
+vec2 discPlane(vec3 rd, vec3 c) {
+  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), c));
+  float k = sqrt(uRes.x / uHfov * (uHMax - uHMin) / uRes.y * max(length(c.xz), 0.2));
+  return vec2(dot(rd, right) * k, dot(rd, cross(c, right)) / k);
+}
+
+// White core with a soft limb, inside a bloom that melts into the sky. Faint uneven rays keep
+// the bloom from reading as a perfect circle.
+vec3 sunDisc(vec3 rd) {
+  if (dot(rd, uSunDir) < 0.7) return vec3(0.0);
+  vec2 q = discPlane(rd, uSunDir);
+  float d = length(q);
+  float core = 1.0 - smoothstep(0.02, 0.042, d);
+  float a = atan(q.y, q.x + 1e-5);
+  float rays = sin(a * 5.0 + 0.6) * sin(a * 8.0 + 2.1 + uTime * 0.04);
+  float bloom = 0.85 * exp(-d * 24.0) + 0.15 * exp(-d * 8.0) * (1.0 + 0.3 * rays * smoothstep(0.03, 0.12, d));
+  // Near the horizon the sky already glows around the sun.
+  bloom *= (1.0 - 0.55 * uSunset) * (1.0 - smoothstep(0.3, 0.52, d));
+  return uSunCol * (core * 9.0 + bloom);
+}
+
 vec3 moonDisc(vec3 rd) {
-  vec3 m = uMoonDir;
-  if (dot(rd, m) < 0.9) return vec3(0.0);
-  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), m));
-  vec3 up = cross(m, right);
-  float R = 0.038;
-  vec2 q = vec2(dot(rd, right), dot(rd, up)) / R;
+  if (dot(rd, uMoonDir) < 0.9) return vec3(0.0);
+  vec2 q = discPlane(rd, uMoonDir) / 0.038;
   float d = length(q);
   if (d > 1.1) return vec3(0.0);
   float z = sqrt(max(1.0 - d * d, 0.0));
@@ -3456,7 +3484,8 @@ vec3 moonDisc(vec3 rd) {
   float maria = noise3(vec3(q * 2.2 + 4.0, 3.0)) * 0.6 + noise3(vec3(q * 5.0 + 9.0, 7.0)) * 0.4;
   float tex = 0.7 + 0.3 * smoothstep(0.62, 0.38, maria);
   float edge = 1.0 - smoothstep(0.94, 1.0, d);
-  return vec3(1.0, 0.96, 0.88) * (lit * tex * 1.3 + 0.03) * edge;
+  // Dimmer against the night's higher exposure, where full light would burn out the maria.
+  return vec3(1.0, 0.96, 0.88) * (lit * tex * mix(1.3, 0.6, uNight) + 0.03) * edge;
 }
 
 #ifndef CLOUD_TEX
@@ -3681,10 +3710,9 @@ void main() {
   }
   if (uMoonVis > 0.001) col += moonDisc(rd) * uMoonVis;
   if (uSunVis > 0.001) {
-    float mu = dot(rd, uSunDir);
-    // Attenuate the solar disc under overcast skies while leaving a muted glow in fog.
+    // Attenuate the sun under overcast skies while leaving a muted glow in fog.
     float veil = (1.0 - smoothstep(0.7, 0.92, uCover)) * (1.0 - 0.7 * uFog);
-    col += uSunCol * smoothstep(0.9988, 0.99905, mu) * 9.0 * uSunVis * veil;
+    col += sunDisc(rd) * uSunVis * veil;
   }
 
 #ifdef CLOUD_TEX
@@ -6622,7 +6650,12 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   min-height: var(--cw-kiosk-height, calc(100vh - var(--header-height, 56px)));
 }
 .kiosk .hero { position: absolute; top: 0; right: 0; bottom: 0; left: 0; height: auto; }
-.kiosk .scrim { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 45%), radial-gradient(110% 80% at 0% 0%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 60%); }
+/* Shades only the corners that hold text: across the whole top edge it would turn the midday sun
+   grey. With the weather block at the top, that is both corners. */
+.kiosk .scrim { background: radial-gradient(60% 75% at 0% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0)); }
+.kiosk[data-weather-pos="top"] .scrim, .wrap.rtl.kiosk[data-weather-pos="top"] .scrim {
+  background: radial-gradient(50% 75% at 0% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0)), radial-gradient(50% 75% at 100% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
+}
 .kiosk .overlay {
   padding: var(--cw-pad) var(--cw-pad) calc(var(--cw-ground) + var(--cw-pad) * 0.6);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: var(--cw-pad);
@@ -6820,7 +6853,7 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
    physical details are mirrored. */
 .temp, .ctime, .cstack, .cflip, .graph { direction: ltr; }
 .wrap.rtl .scrim { background: radial-gradient(130% 100% at 100% 0%, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 62%); }
-.wrap.rtl.kiosk .scrim { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 45%), radial-gradient(110% 80% at 100% 0%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 60%); }
+.wrap.rtl.kiosk .scrim { background: radial-gradient(60% 75% at 100% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0)); }
 .wrap.rtl.has-clock:not(.kiosk) .scrim {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 52%), radial-gradient(130% 100% at 100% 0%, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 62%);
 }

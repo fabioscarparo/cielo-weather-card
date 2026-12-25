@@ -133,8 +133,9 @@ vec3 softClip(vec3 c) {
 
 // Sky dome
 
-// Evaluates background sky radiance. Setting sharp = 0 omits the tight solar corona
-// so horizon samples reused for haze and fog do not stretch into a vertical glare band.
+// Evaluates background sky radiance. Setting sharp = 0 omits the tight solar and
+// lunar coronas, so horizon samples reused for haze and fog do not stretch into a vertical
+// glare band.
 vec3 skyColor(vec3 rd, float sharp) {
   float y = clamp(rd.y, 0.0, 1.0);
   float hy = 1.0 - y;
@@ -154,7 +155,7 @@ vec3 skyColor(vec3 rd, float sharp) {
   }
   if (uMoonVis > 0.001 && uMoonFrac > 0.001) {
     float mm = clamp(dot(rd, uMoonDir), 0.0, 1.0);
-    if (mm > 0.0001) c += vec3(0.5, 0.58, 0.75) * uMoonVis * uMoonFrac * (0.02 * pow(mm, 8.0) + 0.07 * pow(mm, 220.0));
+    if (mm > 0.0001) c += vec3(0.5, 0.58, 0.75) * uMoonVis * uMoonFrac * (0.02 * pow(mm, 8.0) + sharp * 0.07 * pow(mm, 220.0));
   }
   if (rd.y < 0.0) c = mix(uHorizon, uHorizon * 0.55, clamp(-rd.y * 5.0, 0.0, 1.0));
   return c;
@@ -189,13 +190,32 @@ vec3 milkyWay(float az, float hh) {
   return vec3(0.75, 0.8, 1.0) * band * smoothstep(0.35, 0.8, n) * 0.022;
 }
 
+// Offset of rd from the center c of the sun or the moon, in radians. The panorama stretches
+// with elevation, and on tall screens it is squeezed sideways: undoing both keeps discs round.
+vec2 discPlane(vec3 rd, vec3 c) {
+  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), c));
+  float k = sqrt(uRes.x / uHfov * (uHMax - uHMin) / uRes.y * max(length(c.xz), 0.2));
+  return vec2(dot(rd, right) * k, dot(rd, cross(c, right)) / k);
+}
+
+// White core with a soft limb, inside a bloom that melts into the sky. Faint uneven rays keep
+// the bloom from reading as a perfect circle.
+vec3 sunDisc(vec3 rd) {
+  if (dot(rd, uSunDir) < 0.7) return vec3(0.0);
+  vec2 q = discPlane(rd, uSunDir);
+  float d = length(q);
+  float core = 1.0 - smoothstep(0.02, 0.042, d);
+  float a = atan(q.y, q.x + 1e-5);
+  float rays = sin(a * 5.0 + 0.6) * sin(a * 8.0 + 2.1 + uTime * 0.04);
+  float bloom = 0.85 * exp(-d * 24.0) + 0.15 * exp(-d * 8.0) * (1.0 + 0.3 * rays * smoothstep(0.03, 0.12, d));
+  // Near the horizon the sky already glows around the sun.
+  bloom *= (1.0 - 0.55 * uSunset) * (1.0 - smoothstep(0.3, 0.52, d));
+  return uSunCol * (core * 9.0 + bloom);
+}
+
 vec3 moonDisc(vec3 rd) {
-  vec3 m = uMoonDir;
-  if (dot(rd, m) < 0.9) return vec3(0.0);
-  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), m));
-  vec3 up = cross(m, right);
-  float R = 0.038;
-  vec2 q = vec2(dot(rd, right), dot(rd, up)) / R;
+  if (dot(rd, uMoonDir) < 0.9) return vec3(0.0);
+  vec2 q = discPlane(rd, uMoonDir) / 0.038;
   float d = length(q);
   if (d > 1.1) return vec3(0.0);
   float z = sqrt(max(1.0 - d * d, 0.0));
@@ -205,7 +225,8 @@ vec3 moonDisc(vec3 rd) {
   float maria = noise3(vec3(q * 2.2 + 4.0, 3.0)) * 0.6 + noise3(vec3(q * 5.0 + 9.0, 7.0)) * 0.4;
   float tex = 0.7 + 0.3 * smoothstep(0.62, 0.38, maria);
   float edge = 1.0 - smoothstep(0.94, 1.0, d);
-  return vec3(1.0, 0.96, 0.88) * (lit * tex * 1.3 + 0.03) * edge;
+  // Dimmer against the night's higher exposure, where full light would burn out the maria.
+  return vec3(1.0, 0.96, 0.88) * (lit * tex * mix(1.3, 0.6, uNight) + 0.03) * edge;
 }
 
 #ifndef CLOUD_TEX
@@ -430,10 +451,9 @@ void main() {
   }
   if (uMoonVis > 0.001) col += moonDisc(rd) * uMoonVis;
   if (uSunVis > 0.001) {
-    float mu = dot(rd, uSunDir);
-    // Attenuate the solar disc under overcast skies while leaving a muted glow in fog.
+    // Attenuate the sun under overcast skies while leaving a muted glow in fog.
     float veil = (1.0 - smoothstep(0.7, 0.92, uCover)) * (1.0 - 0.7 * uFog);
-    col += uSunCol * smoothstep(0.9988, 0.99905, mu) * 9.0 * uSunVis * veil;
+    col += sunDisc(rd) * uSunVis * veil;
   }
 
 #ifdef CLOUD_TEX

@@ -361,7 +361,12 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   min-height: var(--cw-kiosk-height, calc(100vh - var(--header-height, 56px)));
 }
 .kiosk .hero { position: absolute; top: 0; right: 0; bottom: 0; left: 0; height: auto; }
-.kiosk .scrim { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 45%), radial-gradient(110% 80% at 0% 0%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 60%); }
+/* Shades only the corners that hold text: across the whole top edge it would turn the midday sun
+   grey. With the weather block at the top, that is both corners. */
+.kiosk .scrim { background: radial-gradient(60% 75% at 0% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0)); }
+.kiosk[data-weather-pos="top"] .scrim, .wrap.rtl.kiosk[data-weather-pos="top"] .scrim {
+  background: radial-gradient(50% 75% at 0% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0)), radial-gradient(50% 75% at 100% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0));
+}
 .kiosk .overlay {
   padding: var(--cw-pad) var(--cw-pad) calc(var(--cw-ground) + var(--cw-pad) * 0.6);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: var(--cw-pad);
@@ -559,7 +564,7 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
    physical details are mirrored. */
 .temp, .ctime, .cstack, .cflip, .graph { direction: ltr; }
 .wrap.rtl .scrim { background: radial-gradient(130% 100% at 100% 0%, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 62%); }
-.wrap.rtl.kiosk .scrim { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 45%), radial-gradient(110% 80% at 100% 0%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 60%); }
+.wrap.rtl.kiosk .scrim { background: radial-gradient(60% 75% at 100% 0%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0)); }
 .wrap.rtl.has-clock:not(.kiosk) .scrim {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 52%), radial-gradient(130% 100% at 100% 0%, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 62%);
 }

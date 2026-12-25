@@ -66,7 +66,9 @@ function sunPosition(ms, lat, lon) {
 function moonPosition(ms, lat, lon) {
   var d = astroDays(ms);
   var c = moonCoords(d);
-  return horizontalPosition(d, lat, lon, c.ra, c.dec);
+  var p = horizontalPosition(d, lat, lon, c.ra, c.dec);
+  p.dec = c.dec;
+  return p;
 }
 
 // Lunar illumination fraction [0, 1] and cycle phase [0, 1):
