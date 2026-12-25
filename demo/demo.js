@@ -102,6 +102,7 @@ const LANGS = [
   ["el", "Ελληνικά"],
   ["ru", "Русский"],
   ["sk", "Slovenčina"],
+  ["sl", "Slovenščina"],
 ];
 const TIMEFMTS = [
   ["language", "Auto"],
