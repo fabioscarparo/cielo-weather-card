@@ -2099,7 +2099,7 @@ const STRINGS = {
     clock_size_large: "Большой",
     clock_size_xlarge: "Очень большой",
     editor_swap_clock: "Поменять местами часы и температуру",
-    helper_swap_clock: "Размещает часы слева под названием, как на настенной панели, а температуру — справа.",
+    helper_swap_clock: "Размещает часы слева под названием, как на настенной панели, а температуру - справа.",
     editor_weather_position: "Положение температуры",
     weather_position_bottom: "Внизу",
     weather_position_top: "Вверху справа",
