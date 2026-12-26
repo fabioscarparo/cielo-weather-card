@@ -174,6 +174,20 @@ function editorSchema(hass, config) {
         },
       ],
     },
+    ...(kiosk
+      ? [
+          {
+            name: "bulletin_section",
+            type: "expandable",
+            flatten: true,
+            title: t(hass, "section_bulletin"),
+            schema: [
+              { name: "bulletin", selector: { entity: {} } },
+              { name: "bulletin_attribute", selector: { attribute: {} }, context: { filter_entity: "bulletin" } },
+            ],
+          },
+        ]
+      : []),
     ...(showExtras
       ? [
           {
@@ -296,6 +310,8 @@ class CieloWeatherCardEditor extends HTMLElement {
         }
         config.extra_entities = extrasFromForm(config.extra_entities, this._config.extra_entities);
         if (!config.extra_entities.length) delete config.extra_entities;
+        // The attribute belongs to the entity it was picked from.
+        if (config.bulletin !== this._config.bulletin) delete config.bulletin_attribute;
         for (const key of Object.keys(config)) if (config[key] === "" || config[key] === undefined || config[key] === null) delete config[key];
         this._config = config;
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));

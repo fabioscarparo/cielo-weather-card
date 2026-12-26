@@ -104,6 +104,7 @@ const METRIC_ICONS = {
   cloud_coverage: '<path d="M7.5 18h9.5a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7.5 18z"/>',
   sunrise: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3-3 3 3"/>',
   sunset: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3 3 3-3"/>',
+  bulletin: '<path d="M6 3.5h8.5L18.5 7.5v13H6z"/><path d="M9 9h3.5M9 13h6.5M9 16.8h6.5"/>',
   now: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.7h3.7"/><path d="M12 8.5V12l2.6 1.6"/>',
 };
 

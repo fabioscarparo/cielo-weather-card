@@ -198,6 +198,11 @@ const STRINGS = {
     editor_latitude: "Latitude",
     editor_longitude: "Longitude",
     helper_time_zone: "For the weather of another city, set its time zone and both coordinates. Leave blank to use Home Assistant's.",
+    section_bulletin: "Weather bulletin",
+    editor_bulletin: "Bulletin entity",
+    editor_bulletin_attribute: "Attribute with the text",
+    helper_bulletin: "An entity with a weather report in words, shown above the forecast. The row hides when there is no text.",
+    helper_bulletin_attribute: "Leave blank to use the entity's state, which holds up to 255 characters.",
   },
   it: {
     now: "Adesso",
@@ -320,6 +325,11 @@ const STRINGS = {
     editor_latitude: "Latitudine",
     editor_longitude: "Longitudine",
     helper_time_zone: "Per il meteo di un'altra città, imposta il suo fuso orario ed entrambe le coordinate. Lascia vuoto per usare i dati di Home Assistant.",
+    section_bulletin: "Bollettino meteo",
+    editor_bulletin: "Entità del bollettino",
+    editor_bulletin_attribute: "Attributo con il testo",
+    helper_bulletin: "Un'entità con un bollettino scritto, mostrato sopra le previsioni. La riga sparisce quando non c'è testo.",
+    helper_bulletin_attribute: "Lascia vuoto per usare lo stato dell'entità, che contiene al massimo 255 caratteri.",
   },
   de: {
     now: "Jetzt",
@@ -442,6 +452,11 @@ const STRINGS = {
     editor_latitude: "Breitengrad",
     editor_longitude: "Längengrad",
     helper_time_zone: "Für das Wetter einer anderen Stadt deren Zeitzone und beide Koordinaten angeben. Leer lassen, um die Werte aus Home Assistant zu verwenden.",
+    section_bulletin: "Wetterbericht",
+    editor_bulletin: "Entität mit dem Wetterbericht",
+    editor_bulletin_attribute: "Attribut mit dem Text",
+    helper_bulletin: "Eine Entität mit einem Wetterbericht in Worten, angezeigt über der Vorhersage. Ohne Text wird die Zeile ausgeblendet.",
+    helper_bulletin_attribute: "Leer lassen, um den Zustand der Entität zu verwenden, der höchstens 255 Zeichen enthält.",
   },
   fr: {
     now: "Maintenant",
@@ -564,6 +579,11 @@ const STRINGS = {
     editor_latitude: "Latitude",
     editor_longitude: "Longitude",
     helper_time_zone: "Pour la météo d'une autre ville, indiquez son fuseau horaire et ses deux coordonnées. Laissez vide pour utiliser les valeurs de Home Assistant.",
+    section_bulletin: "Bulletin météo",
+    editor_bulletin: "Entité du bulletin",
+    editor_bulletin_attribute: "Attribut contenant le texte",
+    helper_bulletin: "Une entité avec un bulletin rédigé, affiché au-dessus des prévisions. La ligne disparaît s'il n'y a pas de texte.",
+    helper_bulletin_attribute: "Laissez vide pour utiliser l'état de l'entité, limité à 255 caractères.",
   },
   es: {
     now: "Ahora",
@@ -686,6 +706,11 @@ const STRINGS = {
     editor_latitude: "Latitud",
     editor_longitude: "Longitud",
     helper_time_zone: "Para el tiempo de otra ciudad, indica su zona horaria y ambas coordenadas. Déjalo vacío para usar los valores de Home Assistant.",
+    section_bulletin: "Boletín meteorológico",
+    editor_bulletin: "Entidad del boletín",
+    editor_bulletin_attribute: "Atributo con el texto",
+    helper_bulletin: "Una entidad con un boletín escrito, que se muestra encima del pronóstico. La fila se oculta cuando no hay texto.",
+    helper_bulletin_attribute: "Déjalo vacío para usar el estado de la entidad, que admite hasta 255 caracteres.",
   },
   cs: {
     now: "Teď",
@@ -808,6 +833,11 @@ const STRINGS = {
     editor_latitude: "Zeměpisná šířka",
     editor_longitude: "Zeměpisná délka",
     helper_time_zone: "Pro počasí v jiném městě nastavte jeho časové pásmo a obě souřadnice. Ponechte prázdné, chcete-li použít hodnoty z Home Assistantu.",
+    section_bulletin: "Zpráva o počasí",
+    editor_bulletin: "Entita se zprávou",
+    editor_bulletin_attribute: "Atribut s textem",
+    helper_bulletin: "Entita se slovní předpovědí, která se zobrazí nad předpovědí. Bez textu se řádek skryje.",
+    helper_bulletin_attribute: "Ponechte prázdné, chcete-li použít stav entity, který pojme nejvýše 255 znaků.",
   },
   nb: {
     now: "Nå",
@@ -930,6 +960,11 @@ const STRINGS = {
     editor_latitude: "Breddegrad",
     editor_longitude: "Lengdegrad",
     helper_time_zone: "For været i en annen by angir du tidssonen og begge koordinatene. La stå tomt for å bruke verdiene fra Home Assistant.",
+    section_bulletin: "Værmelding",
+    editor_bulletin: "Entitet med værmeldingen",
+    editor_bulletin_attribute: "Attributt med teksten",
+    helper_bulletin: "En entitet med værmeldingen i ord, vist over varselet. Raden skjules når det ikke er noen tekst.",
+    helper_bulletin_attribute: "La stå tomt for å bruke tilstanden til entiteten, som rommer opptil 255 tegn.",
   },
   sv: {
     now: "Nu",
@@ -1052,6 +1087,11 @@ const STRINGS = {
     editor_latitude: "Latitud",
     editor_longitude: "Longitud",
     helper_time_zone: "För vädret i en annan stad anger du dess tidszon och båda koordinaterna. Lämna tomt för att använda värdena från Home Assistant.",
+    section_bulletin: "Väderrapport",
+    editor_bulletin: "Entitet med rapporten",
+    editor_bulletin_attribute: "Attribut med texten",
+    helper_bulletin: "En entitet med en väderrapport i ord, som visas ovanför prognosen. Raden döljs när det inte finns någon text.",
+    helper_bulletin_attribute: "Lämna tomt för att använda entitetens tillstånd, som rymmer högst 255 tecken.",
   },
   bg: {
     now: "Сега",
@@ -1174,6 +1214,11 @@ const STRINGS = {
     editor_latitude: "Географска ширина",
     editor_longitude: "Географска дължина",
     helper_time_zone: "За времето в друг град задайте неговата часова зона и двете координати. Оставете празно, за да се използват стойностите от Home Assistant.",
+    section_bulletin: "Метеорологичен бюлетин",
+    editor_bulletin: "Обект с бюлетина",
+    editor_bulletin_attribute: "Атрибут с текста",
+    helper_bulletin: "Обект с бюлетин в думи, показан над прогнозата. Редът се скрива, когато няма текст.",
+    helper_bulletin_attribute: "Оставете празно, за да се използва състоянието на обекта, което побира до 255 знака.",
   },
   hu: {
     now: "Most",
@@ -1296,6 +1341,11 @@ const STRINGS = {
     editor_latitude: "Szélességi fok",
     editor_longitude: "Hosszúsági fok",
     helper_time_zone: "Egy másik város időjárásához add meg az időzónáját és mindkét koordinátáját. Hagyd üresen a Home Assistant értékeinek használatához.",
+    section_bulletin: "Időjárás-jelentés",
+    editor_bulletin: "A jelentés entitása",
+    editor_bulletin_attribute: "A szöveget tartalmazó attribútum",
+    helper_bulletin: "Szöveges időjárás-jelentést tartalmazó entitás, amely az előrejelzés felett jelenik meg. Szöveg nélkül a sor eltűnik.",
+    helper_bulletin_attribute: "Hagyd üresen az entitás állapotának használatához, amely legfeljebb 255 karakter.",
   },
   pl: {
     now: "Teraz",
@@ -1418,6 +1468,11 @@ const STRINGS = {
     editor_latitude: "Szerokość geograficzna",
     editor_longitude: "Długość geograficzna",
     helper_time_zone: "Dla pogody w innym mieście ustaw jego strefę czasową i obie współrzędne. Pozostaw puste, aby użyć wartości z Home Assistant.",
+    section_bulletin: "Komunikat pogodowy",
+    editor_bulletin: "Encja z komunikatem",
+    editor_bulletin_attribute: "Atrybut z tekstem",
+    helper_bulletin: "Encja z opisem pogody słowami, wyświetlanym nad prognozą. Wiersz znika, gdy nie ma tekstu.",
+    helper_bulletin_attribute: "Pozostaw puste, aby użyć stanu encji, który mieści do 255 znaków.",
   },
   nl: {
     now: "Nu",
@@ -1540,6 +1595,11 @@ const STRINGS = {
     editor_latitude: "Breedtegraad",
     editor_longitude: "Lengtegraad",
     helper_time_zone: "Stel voor het weer van een andere stad de tijdzone en beide coördinaten in. Laat leeg om de waarden van Home Assistant te gebruiken.",
+    section_bulletin: "Weerbericht",
+    editor_bulletin: "Entiteit met het weerbericht",
+    editor_bulletin_attribute: "Attribuut met de tekst",
+    helper_bulletin: "Een entiteit met een weerbericht in woorden, getoond boven de verwachting. Zonder tekst verdwijnt de rij.",
+    helper_bulletin_attribute: "Laat leeg om de status van de entiteit te gebruiken, met maximaal 255 tekens.",
   },
   da: {
     now: "Nu",
@@ -1662,6 +1722,11 @@ const STRINGS = {
     editor_latitude: "Breddegrad",
     editor_longitude: "Længdegrad",
     helper_time_zone: "For vejret i en anden by skal du angive byens tidszone og begge koordinater. Lad feltet stå tomt for at bruge værdierne fra Home Assistant.",
+    section_bulletin: "Vejrmelding",
+    editor_bulletin: "Entitet med vejrmeldingen",
+    editor_bulletin_attribute: "Attribut med teksten",
+    helper_bulletin: "En entitet med vejrmeldingen i ord, vist over prognosen. Rækken skjules, når der ikke er nogen tekst.",
+    helper_bulletin_attribute: "Lad feltet stå tomt for at bruge entitetens tilstand, som rummer op til 255 tegn.",
   },
   he: {
     now: "עכשיו",
@@ -1784,6 +1849,11 @@ const STRINGS = {
     editor_latitude: "קו רוחב",
     editor_longitude: "קו אורך",
     helper_time_zone: "למזג האוויר של עיר אחרת, הגדירו את אזור הזמן שלה ואת שתי הקואורדינטות. השאירו ריק כדי להשתמש בערכים של Home Assistant.",
+    section_bulletin: "תחזית מילולית",
+    editor_bulletin: "ישות התחזית המילולית",
+    editor_bulletin_attribute: "מאפיין עם הטקסט",
+    helper_bulletin: "ישות עם תחזית כתובה במילים, המוצגת מעל התחזית. השורה מוסתרת כשאין טקסט.",
+    helper_bulletin_attribute: "השאירו ריק כדי להשתמש במצב הישות, שמכיל עד 255 תווים.",
   },
   pt: {
     now: "Agora",
@@ -1906,6 +1976,11 @@ const STRINGS = {
     editor_latitude: "Latitude",
     editor_longitude: "Longitude",
     helper_time_zone: "Para o tempo de outra cidade, defina o fuso horário e ambas as coordenadas. Deixe em branco para usar os valores do Home Assistant.",
+    section_bulletin: "Boletim meteorológico",
+    editor_bulletin: "Entidade do boletim",
+    editor_bulletin_attribute: "Atributo com o texto",
+    helper_bulletin: "Uma entidade com um boletim escrito, mostrado acima da previsão. A linha desaparece quando não há texto.",
+    helper_bulletin_attribute: "Deixe em branco para usar o estado da entidade, que comporta até 255 caracteres.",
   },
   th: {
     now: "ตอนนี้",
@@ -2028,6 +2103,11 @@ const STRINGS = {
     editor_latitude: "ละติจูด",
     editor_longitude: "ลองจิจูด",
     helper_time_zone: "สำหรับสภาพอากาศของเมืองอื่น ให้ตั้งเขตเวลาและพิกัดทั้งสองค่าของเมืองนั้น เว้นว่างไว้เพื่อใช้ค่าจาก Home Assistant",
+    section_bulletin: "รายงานสภาพอากาศ",
+    editor_bulletin: "เอนทิตีของรายงาน",
+    editor_bulletin_attribute: "แอตทริบิวต์ที่มีข้อความ",
+    helper_bulletin: "เอนทิตีที่มีรายงานสภาพอากาศเป็นข้อความ แสดงเหนือพยากรณ์อากาศ แถวนี้จะซ่อนเมื่อไม่มีข้อความ",
+    helper_bulletin_attribute: "เว้นว่างไว้เพื่อใช้สถานะของเอนทิตี ซึ่งเก็บได้สูงสุด 255 อักขระ",
   },
   el: {
     now: "Τώρα",
@@ -2150,6 +2230,11 @@ const STRINGS = {
     editor_latitude: "Γεωγραφικό πλάτος",
     editor_longitude: "Γεωγραφικό μήκος",
     helper_time_zone: "Για τον καιρό μιας άλλης πόλης, ορίστε τη ζώνη ώρας της και τις δύο συντεταγμένες. Αφήστε το κενό για να χρησιμοποιηθούν οι τιμές του Home Assistant.",
+    section_bulletin: "Δελτίο καιρού",
+    editor_bulletin: "Οντότητα του δελτίου",
+    editor_bulletin_attribute: "Χαρακτηριστικό με το κείμενο",
+    helper_bulletin: "Μια οντότητα με γραπτό δελτίο καιρού, που εμφανίζεται πάνω από την πρόγνωση. Η γραμμή κρύβεται όταν δεν υπάρχει κείμενο.",
+    helper_bulletin_attribute: "Αφήστε το κενό για να χρησιμοποιηθεί η κατάσταση της οντότητας, που χωράει έως 255 χαρακτήρες.",
   },
   ru: {
     now: "Сейчас",
@@ -2272,6 +2357,11 @@ const STRINGS = {
     editor_latitude: "Широта",
     editor_longitude: "Долгота",
     helper_time_zone: "Для погоды в другом городе укажите его часовой пояс и обе координаты. Оставьте пустым, чтобы использовать значения из Home Assistant.",
+    section_bulletin: "Сводка погоды",
+    editor_bulletin: "Объект со сводкой",
+    editor_bulletin_attribute: "Атрибут с текстом",
+    helper_bulletin: "Объект со сводкой погоды словами, показанной над прогнозом. Строка скрывается, когда текста нет.",
+    helper_bulletin_attribute: "Оставьте пустым, чтобы использовать состояние объекта, вмещающее до 255 символов.",
   },
   sk: {
     now: "Teraz",
@@ -2394,6 +2484,11 @@ const STRINGS = {
     editor_latitude: "Zemepisná šírka",
     editor_longitude: "Zemepisná dĺžka",
     helper_time_zone: "Pre počasie v inom meste nastavte jeho časové pásmo a obe súradnice. Ak chcete použiť hodnoty z Home Assistanta, nechajte pole prázdne.",
+    section_bulletin: "Správa o počasí",
+    editor_bulletin: "Entita so správou",
+    editor_bulletin_attribute: "Atribút s textom",
+    helper_bulletin: "Entita so slovnou predpoveďou, ktorá sa zobrazí nad predpoveďou. Bez textu sa riadok skryje.",
+    helper_bulletin_attribute: "Ak chcete použiť stav entity, ktorý pojme najviac 255 znakov, nechajte pole prázdne.",
   },
   sl: {
     now: "Zdaj",
@@ -2516,6 +2611,11 @@ const STRINGS = {
     editor_latitude: "Zemljepisna širina",
     editor_longitude: "Zemljepisna dolžina",
     helper_time_zone: "Za vreme v drugem mestu nastavite njegov časovni pas in obe koordinati. Pustite prazno, če želite uporabiti vrednosti iz Home Assistanta.",
+    section_bulletin: "Vremensko poročilo",
+    editor_bulletin: "Entiteta s poročilom",
+    editor_bulletin_attribute: "Atribut z besedilom",
+    helper_bulletin: "Entiteta z vremenskim poročilom v besedah, prikazanim nad napovedjo. Vrstica se skrije, ko ni besedila.",
+    helper_bulletin_attribute: "Pustite prazno, če želite uporabiti stanje entitete, ki obsega do 255 znakov.",
   },
 };
 
@@ -6176,6 +6276,7 @@ const METRIC_ICONS = {
   cloud_coverage: '<path d="M7.5 18h9.5a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 7.5 18z"/>',
   sunrise: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3-3 3 3"/>',
   sunset: '<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3 3 3-3"/>',
+  bulletin: '<path d="M6 3.5h8.5L18.5 7.5v13H6z"/><path d="M9 9h3.5M9 13h6.5M9 16.8h6.5"/>',
   now: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.7h3.7"/><path d="M12 8.5V12l2.6 1.6"/>',
 };
 
@@ -6839,16 +6940,33 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
 .kiosk .cl { font-size: var(--ha-font-size-s, 12px); line-height: 12px; }
 .kiosk .cv { font-size: var(--ha-font-size-m, 14px); }
 /* Translucent forecast deck inheriting the active Home Assistant card surface color. */
-.kiosk .panel {
-  display: block; overflow: hidden; padding: var(--ha-space-2, 8px) var(--ha-space-2, 8px) 0;
+.kiosk .panel, .kiosk .bulletin {
   --cw-panel-radius: var(--ha-border-radius-4xl, 28px);
-  --cw-day-inset: var(--ha-space-4, 16px);
   border-radius: var(--cw-panel-radius);
   background: var(--ha-card-background, var(--card-background-color, #fff));
   background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 86%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(1.3);
   backdrop-filter: blur(24px) saturate(1.3);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+.kiosk .panel {
+  display: block; overflow: hidden; padding: var(--ha-space-2, 8px) var(--ha-space-2, 8px) 0;
+  --cw-day-inset: var(--ha-space-4, 16px);
+}
+/* The bulletin reads on the same surface as the forecast, above it, so the sky stays free. */
+.bulletin { display: none; }
+.kiosk .bulletin {
+  display: flex; align-items: center; gap: var(--ha-space-3, 12px); box-sizing: border-box; width: 100%; margin: 0;
+  padding: var(--ha-space-3, 12px) 20px; border: 0; font: inherit; color: var(--primary-text-color); text-align: start; cursor: pointer;
+  font-size: clamp(14px, 1.4vw, 19px); font-size: clamp(14px, 1.4cqw, 19px); line-height: 1.4;
+}
+.bulletin:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -3px; }
+.bulletin .mi { flex: none; width: 22px; height: 22px; stroke: var(--secondary-text-color); }
+.bulletin span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+.kiosk.compact .bulletin span { -webkit-line-clamp: 2; }
+/* A tall tablet has sky to spare for a longer report. */
+@container (min-width: 641px) {
+  .kiosk.tall .bulletin span { -webkit-line-clamp: 5; }
 }
 /* Equal outer inset and concentric day-tile radius (panel radius minus inset, accounting for the panel's 8px padding). */
 .kiosk .daily { padding: var(--ha-space-1, 4px) calc(var(--cw-day-inset) - var(--ha-space-2, 8px)) var(--cw-day-inset); }
@@ -7053,6 +7171,7 @@ const TEMPLATE = `
     </div>
     <div class="deck">
       <div class="metrics"></div>
+      <button class="bulletin" type="button" hidden>${metricIcon("bulletin")}<span dir="auto"></span></button>
       <div class="panel">
         <div class="hourly">
           <div class="graph" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"></div>
@@ -7171,6 +7290,7 @@ class CieloWeatherCard extends HTMLElement {
     this._ground = 52;
     this._perf = { ema: 0, slowFor: 0 };
     this._extras = [];
+    this._bulletin = null;
     this._onVisibility = () => {
       // Timers pause while a device sleeps, so refresh the clock and "now" as soon as it wakes.
       if (!document.hidden && this._connected) {
@@ -7212,6 +7332,8 @@ class CieloWeatherCard extends HTMLElement {
     merged.sensors = sensors;
     this._sensorIds = Object.values(sensors);
     this._extras = merged.layout === "kiosk" && merged.weather_position !== "top" ? normalizeExtras(merged.extra_entities) : [];
+    const id = (v) => (typeof v === "string" ? v.trim() : "");
+    this._bulletin = merged.layout === "kiosk" && id(merged.bulletin) ? { entity: id(merged.bulletin), attribute: id(merged.bulletin_attribute) } : null;
     merged.tap_action =
       config.tap_action && typeof config.tap_action === "object" && typeof config.tap_action.action === "string" && config.tap_action.action.trim()
         ? { ...config.tap_action, action: config.tap_action.action.trim() }
@@ -7251,7 +7373,10 @@ class CieloWeatherCard extends HTMLElement {
     this._lh = localizedHass(hass, this._config);
     this._maybeSubscribe(old);
     if (!old || this._changed(old, hass)) this._updateAll();
-    else if (this._extrasChanged(old, hass)) this._renderExtras();
+    else {
+      if (this._extrasChanged(old, hass)) this._renderExtras();
+      if (this._bulletin && old.states[this._bulletin.entity] !== hass.states[this._bulletin.entity]) this._renderBulletin();
+    }
   }
 
   get hass() {
@@ -7409,6 +7534,7 @@ class CieloWeatherCard extends HTMLElement {
         cond: $(".cond"),
         hilo: $(".hilo"),
         metrics: $(".metrics"),
+        bulletin: $(".bulletin"),
         deck: $(".deck"),
         panel: $(".panel"),
         clock: $(".clock"),
@@ -7551,6 +7677,7 @@ class CieloWeatherCard extends HTMLElement {
       const chip = ev.target.closest(".chip");
       if (chip) moreInfo(chip.dataset.entity);
     });
+    e.bulletin.addEventListener("click", () => moreInfo(this._bulletin?.entity));
 
     const g = e.graph;
     g.addEventListener("pointerdown", (ev) => {
@@ -8216,6 +8343,7 @@ class CieloWeatherCard extends HTMLElement {
     this._renderGraph();
     this._renderDaily();
     this._renderExtras();
+    this._renderBulletin();
     this._updateFocus();
   }
 
@@ -8389,6 +8517,23 @@ class CieloWeatherCard extends HTMLElement {
       icon.style.color = so?.state === "on" ? `var(--state-${x.entity.split(".")[0]}-active-color, var(--state-active-color, #ffc107))` : "";
     });
     this._edges(box);
+  }
+
+  // A weather report in words. An empty one hides the row, so the sky takes its room back.
+  _renderBulletin() {
+    const el = this._els.bulletin;
+    const text = this._bulletinText();
+    el.hidden = !text;
+    el.lastElementChild.textContent = text;
+  }
+
+  _bulletinText() {
+    const { entity, attribute } = this._bulletin || {};
+    const so = entity && this._hass.states[entity];
+    if (!so) return "";
+    // A state holds 255 characters at most, so longer reports come as an attribute.
+    const value = attribute ? so.attributes?.[attribute] : NO_VALUE.has(so.state) ? "" : this._stateText(so);
+    return typeof value === "string" || typeof value === "number" ? String(value).replace(/\s+/g, " ").trim() : "";
   }
 
   _stateText(so) {
@@ -9520,6 +9665,20 @@ function editorSchema(hass, config) {
         },
       ],
     },
+    ...(kiosk
+      ? [
+          {
+            name: "bulletin_section",
+            type: "expandable",
+            flatten: true,
+            title: t(hass, "section_bulletin"),
+            schema: [
+              { name: "bulletin", selector: { entity: {} } },
+              { name: "bulletin_attribute", selector: { attribute: {} }, context: { filter_entity: "bulletin" } },
+            ],
+          },
+        ]
+      : []),
     ...(showExtras
       ? [
           {
@@ -9642,6 +9801,8 @@ class CieloWeatherCardEditor extends HTMLElement {
         }
         config.extra_entities = extrasFromForm(config.extra_entities, this._config.extra_entities);
         if (!config.extra_entities.length) delete config.extra_entities;
+        // The attribute belongs to the entity it was picked from.
+        if (config.bulletin !== this._config.bulletin) delete config.bulletin_attribute;
         for (const key of Object.keys(config)) if (config[key] === "" || config[key] === undefined || config[key] === null) delete config[key];
         this._config = config;
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));

@@ -55,7 +55,7 @@ function setup(config = {}) {
   vm.runInContext(SOURCES.map((f) => readFileSync(new URL(`../src/${f}.js`, import.meta.url), "utf8")).join("\n"), ctx);
   const card = vm.runInContext("new CieloWeatherCard()", ctx);
   card._config = { ...vm.runInContext("DEFAULTS", ctx), entity: "weather.home", sensors: {}, ...config };
-  card._els = { wrap: fakeElement(), hero: fakeElement(), nowBtn: fakeElement(), metrics: fakeElement(), extras: fakeElement(), graph: fakeElement(), daily: fakeElement() };
+  card._els = { wrap: fakeElement(), hero: fakeElement(), nowBtn: fakeElement(), metrics: fakeElement(), extras: fakeElement(), bulletin: { ...fakeElement(), lastElementChild: {} }, graph: fakeElement(), daily: fakeElement() };
   card._connected = true;
   card._visible = true;
   card.updates = 0;
@@ -445,6 +445,64 @@ test("the editor offers extra entities only for the wall panel with bottom weath
   const kiosk = section({ layout: "kiosk", extra_entities: ["sensor.a"] });
   assert.equal(kiosk.schema[0].name, "extra_ids");
   assert.deepEqual([kiosk.schema[1].name, kiosk.schema[1].title], ["sensor.a", "Living room"]);
+});
+
+// Weather bulletin on the wall panel
+
+test("the bulletin shows the state or an attribute, and hides without text", () => {
+  const { card } = setup();
+  card._build = () => {};
+  const row = (config, so) => {
+    card.setConfig({ entity: "weather.home", layout: "kiosk", bulletin: "sensor.report", ...config });
+    card._hass = { language: "en", states: so ? { "sensor.report": { attributes: {}, ...so } } : {} };
+    card._renderBulletin();
+    const el = card._els.bulletin;
+    return el.hidden ? null : el.lastElementChild.textContent;
+  };
+  assert.equal(row({}, { state: "Rain  from\nthe west. " }), "Rain from the west.");
+  assert.equal(row({ bulletin: " sensor.report " }, { state: "Rain" }), "Rain");
+  const long = { state: "ok", attributes: { text: "A longer report", list: ["a"] } };
+  assert.equal(row({ bulletin_attribute: "text" }, long), "A longer report");
+  assert.equal(row({ bulletin_attribute: "list" }, long), null, "only text can be shown");
+  assert.equal(row({ bulletin_attribute: "missing" }, long), null);
+  for (const state of ["", "unknown", "unavailable"]) assert.equal(row({}, { state }), null);
+  assert.equal(row({}, null), null, "nor an entity that does not exist");
+  assert.equal(row({ bulletin: undefined }, long), null);
+  assert.equal(row({ layout: "card" }, { state: "Rain" }), null, "cards have no row for it");
+  assert.equal(row({ weather_position: "top" }, { state: "Rain" }), "Rain");
+});
+
+test("a new bulletin redraws only its row, and a tap opens its entity", () => {
+  const { ctx, card } = setup();
+  card._maybeSubscribe = () => {};
+  card._bulletin = { entity: "sensor.report", attribute: "" };
+  const weather = { entity_id: "weather.home" };
+  const hass = (state) => ({ language: "en", states: { "weather.home": weather, "sensor.report": { state, attributes: {} } } });
+  card.hass = hass("Sun");
+  card.hass = hass("Rain");
+  assert.deepEqual([card.updates, card._els.bulletin.lastElementChild.textContent], [1, "Rain"]);
+
+  ctx.CustomEvent = class {
+    constructor(type, init) {
+      Object.assign(this, { type }, init);
+    }
+  };
+  const opened = [];
+  card.dispatchEvent = (ev) => opened.push(ev.detail.entityId);
+  card._bindScroller = () => {};
+  card._bindEvents();
+  card._els.bulletin.fire("click");
+  assert.deepEqual(opened, ["sensor.report"]);
+});
+
+test("the editor offers the bulletin only for the wall panel", () => {
+  const { ctx } = setup();
+  const section = (config) => plain(ctx.editorSchema({ language: "en", states: {} }, config)).find((s) => s.name === "bulletin_section");
+  assert.equal(section({}), undefined);
+  const { flatten, schema } = section({ layout: "kiosk", weather_position: "top" });
+  assert.equal(flatten, true);
+  assert.deepEqual(schema.map((f) => f.name), ["bulletin", "bulletin_attribute"]);
+  assert.deepEqual(schema[1].context, { filter_entity: "bulletin" });
 });
 
 test("the language option wins over Home Assistant's language for missing extra entities", () => {

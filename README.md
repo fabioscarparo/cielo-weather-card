@@ -237,6 +237,7 @@ Every option below is available in the built-in Home Assistant visual editor as 
 | `clock_size` | `medium` | Clock scale: `small`, `medium`, `large`, or `xlarge`. Scales only the clock; date size stays steady and can be tuned via `--cw-date-scale`. |
 | `swap_clock` | `false` | `card` layout only: puts the clock on the left under the title, as on the wall panel, and the temperature on the right. |
 | `extra_entities` | None | `kiosk` layout only (with `weather_position: bottom`): up to 6 Home Assistant entities shown over the sky. See [Extra entities](#extra-entities-extra_entities). |
+| `bulletin` | None | `kiosk` layout only: an entity with a weather report in words, shown above the forecast. See [Weather bulletin](#weather-bulletin-bulletin). |
 | `weather_position` | `bottom` | `kiosk` layout only: `bottom` keeps temperature, condition, and highs/lows beside the clock; `top` moves them to the top-right corner opposite the title (disabling `extra_entities`). |
 
 ### Metrics & forecasts
@@ -302,6 +303,26 @@ extra_entities:
 | `icon` | Entity icon | Any `mdi:` icon. |
 
 They sit in the top corner opposite the title and scroll sideways when the screen is too narrow for all of them. When `weather_position: top` is active, `extra_entities` are disabled so the top-right corner stays clear for the temperature block. Tapping one opens its more-info dialog. Their states come from Home Assistant, so they stay in its language when the card uses another `language`.
+
+### Weather bulletin (`bulletin`)
+
+Show a weather report in words above the forecast of the wall panel (`layout: kiosk`). Point `bulletin` to any entity that holds the text, such as a sensor of your national weather service or a template sensor.
+
+```yaml
+type: custom:cielo-weather-card
+entity: weather.home
+layout: kiosk
+bulletin: sensor.weather_report
+bulletin_attribute: text
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `bulletin` | None | Entity with the text. |
+| `bulletin_attribute` | Entity state | Attribute with the text. Home Assistant limits a state to 255 characters, so longer reports usually come as an attribute. |
+
+The row takes up to three lines, or five on a portrait tablet, and tapping it opens the entity's details. It hides when there is no text, leaving its room to the sky.
+
 ### Another location (`time_zone`, `latitude`, `longitude`)
 
 You do not need these for the weather at home: Cielo takes the time zone and the position from Home Assistant. Set them only on a card that shows another city, so its clock, days, sunrise, sunset, sun, and moon are the ones of that place. They are also in the **Another location** section of the visual editor.

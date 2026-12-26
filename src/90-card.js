@@ -421,16 +421,33 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
 .kiosk .cl { font-size: var(--ha-font-size-s, 12px); line-height: 12px; }
 .kiosk .cv { font-size: var(--ha-font-size-m, 14px); }
 /* Translucent forecast deck inheriting the active Home Assistant card surface color. */
-.kiosk .panel {
-  display: block; overflow: hidden; padding: var(--ha-space-2, 8px) var(--ha-space-2, 8px) 0;
+.kiosk .panel, .kiosk .bulletin {
   --cw-panel-radius: var(--ha-border-radius-4xl, 28px);
-  --cw-day-inset: var(--ha-space-4, 16px);
   border-radius: var(--cw-panel-radius);
   background: var(--ha-card-background, var(--card-background-color, #fff));
   background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 86%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(1.3);
   backdrop-filter: blur(24px) saturate(1.3);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+.kiosk .panel {
+  display: block; overflow: hidden; padding: var(--ha-space-2, 8px) var(--ha-space-2, 8px) 0;
+  --cw-day-inset: var(--ha-space-4, 16px);
+}
+/* The bulletin reads on the same surface as the forecast, above it, so the sky stays free. */
+.bulletin { display: none; }
+.kiosk .bulletin {
+  display: flex; align-items: center; gap: var(--ha-space-3, 12px); box-sizing: border-box; width: 100%; margin: 0;
+  padding: var(--ha-space-3, 12px) 20px; border: 0; font: inherit; color: var(--primary-text-color); text-align: start; cursor: pointer;
+  font-size: clamp(14px, 1.4vw, 19px); font-size: clamp(14px, 1.4cqw, 19px); line-height: 1.4;
+}
+.bulletin:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -3px; }
+.bulletin .mi { flex: none; width: 22px; height: 22px; stroke: var(--secondary-text-color); }
+.bulletin span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+.kiosk.compact .bulletin span { -webkit-line-clamp: 2; }
+/* A tall tablet has sky to spare for a longer report. */
+@container (min-width: 641px) {
+  .kiosk.tall .bulletin span { -webkit-line-clamp: 5; }
 }
 /* Equal outer inset and concentric day-tile radius (panel radius minus inset, accounting for the panel's 8px padding). */
 .kiosk .daily { padding: var(--ha-space-1, 4px) calc(var(--cw-day-inset) - var(--ha-space-2, 8px)) var(--cw-day-inset); }
@@ -635,6 +652,7 @@ const TEMPLATE = `
     </div>
     <div class="deck">
       <div class="metrics"></div>
+      <button class="bulletin" type="button" hidden>${metricIcon("bulletin")}<span dir="auto"></span></button>
       <div class="panel">
         <div class="hourly">
           <div class="graph" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"></div>
@@ -753,6 +771,7 @@ class CieloWeatherCard extends HTMLElement {
     this._ground = 52;
     this._perf = { ema: 0, slowFor: 0 };
     this._extras = [];
+    this._bulletin = null;
     this._onVisibility = () => {
       // Timers pause while a device sleeps, so refresh the clock and "now" as soon as it wakes.
       if (!document.hidden && this._connected) {
@@ -794,6 +813,8 @@ class CieloWeatherCard extends HTMLElement {
     merged.sensors = sensors;
     this._sensorIds = Object.values(sensors);
     this._extras = merged.layout === "kiosk" && merged.weather_position !== "top" ? normalizeExtras(merged.extra_entities) : [];
+    const id = (v) => (typeof v === "string" ? v.trim() : "");
+    this._bulletin = merged.layout === "kiosk" && id(merged.bulletin) ? { entity: id(merged.bulletin), attribute: id(merged.bulletin_attribute) } : null;
     merged.tap_action =
       config.tap_action && typeof config.tap_action === "object" && typeof config.tap_action.action === "string" && config.tap_action.action.trim()
         ? { ...config.tap_action, action: config.tap_action.action.trim() }
@@ -833,7 +854,10 @@ class CieloWeatherCard extends HTMLElement {
     this._lh = localizedHass(hass, this._config);
     this._maybeSubscribe(old);
     if (!old || this._changed(old, hass)) this._updateAll();
-    else if (this._extrasChanged(old, hass)) this._renderExtras();
+    else {
+      if (this._extrasChanged(old, hass)) this._renderExtras();
+      if (this._bulletin && old.states[this._bulletin.entity] !== hass.states[this._bulletin.entity]) this._renderBulletin();
+    }
   }
 
   get hass() {
@@ -991,6 +1015,7 @@ class CieloWeatherCard extends HTMLElement {
         cond: $(".cond"),
         hilo: $(".hilo"),
         metrics: $(".metrics"),
+        bulletin: $(".bulletin"),
         deck: $(".deck"),
         panel: $(".panel"),
         clock: $(".clock"),
@@ -1133,6 +1158,7 @@ class CieloWeatherCard extends HTMLElement {
       const chip = ev.target.closest(".chip");
       if (chip) moreInfo(chip.dataset.entity);
     });
+    e.bulletin.addEventListener("click", () => moreInfo(this._bulletin?.entity));
 
     const g = e.graph;
     g.addEventListener("pointerdown", (ev) => {
@@ -1798,6 +1824,7 @@ class CieloWeatherCard extends HTMLElement {
     this._renderGraph();
     this._renderDaily();
     this._renderExtras();
+    this._renderBulletin();
     this._updateFocus();
   }
 
@@ -1971,6 +1998,23 @@ class CieloWeatherCard extends HTMLElement {
       icon.style.color = so?.state === "on" ? `var(--state-${x.entity.split(".")[0]}-active-color, var(--state-active-color, #ffc107))` : "";
     });
     this._edges(box);
+  }
+
+  // A weather report in words. An empty one hides the row, so the sky takes its room back.
+  _renderBulletin() {
+    const el = this._els.bulletin;
+    const text = this._bulletinText();
+    el.hidden = !text;
+    el.lastElementChild.textContent = text;
+  }
+
+  _bulletinText() {
+    const { entity, attribute } = this._bulletin || {};
+    const so = entity && this._hass.states[entity];
+    if (!so) return "";
+    // A state holds 255 characters at most, so longer reports come as an attribute.
+    const value = attribute ? so.attributes?.[attribute] : NO_VALUE.has(so.state) ? "" : this._stateText(so);
+    return typeof value === "string" || typeof value === "number" ? String(value).replace(/\s+/g, " ").trim() : "";
   }
 
   _stateText(so) {
