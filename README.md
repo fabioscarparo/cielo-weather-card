@@ -415,6 +415,8 @@ To run the interactive demo locally, serve the repository root and open `http://
 python3 -m http.server 8787
 ```
 
+The demo opens on the real weather of the city in the visitor's time zone, read from [Open-Meteo](https://open-meteo.com/), and on their exact position if they choose to share it. Every other city and condition can be picked too, with live or simulated weather.
+
 Query parameters set the initial scene and stay synced with the controls for shareable links (for example `?city=oslo&cond=snowy&time=16:30&theme=dark&lang=it&quality=epic`). You can also pass `layout=landscape` or `layout=portrait` for wall panels, `panel=0` to isolate the card, or `tour=1` for a time-lapse cycling across every condition.
 
 ### Contributing translations

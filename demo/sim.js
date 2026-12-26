@@ -225,7 +225,7 @@ export class DemoHass {
   refresh() {
     const o = this.opts;
     const city = CITIES[o.city];
-    this.sim = simulate(city, o.cond, Date.now());
+    this.sim = o.weather?.(Date.now()) || simulate(city, o.cond, Date.now());
     const lang = o.lang;
     const connection = {
       subscribeMessage: async (cb, msg) => {

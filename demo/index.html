@@ -62,6 +62,9 @@
                 <svg data-icon="dark" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" /></svg>
               </span>
             </button>
+            <button class="pillbtn ghost iconbtn narrow-only" type="button" data-locate aria-label="Use my exact location" title="Use my exact location">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.6" /><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7" /></svg>
+            </button>
             <button id="copy-top" class="pillbtn ghost copy wide-only" type="button" data-done="false" aria-label="Copy the YAML of this wall panel">
               <span class="copy-icon" aria-hidden="true">
                 <svg class="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="2.5" /><path d="M5 15.5V6.5A2.5 2.5 0 0 1 7.5 4h9" /></svg>
@@ -132,12 +135,18 @@
           <div class="group">
             <div class="gl" id="gl-city">Location</div>
             <div class="tabrow" id="city" role="group" aria-labelledby="gl-city"></div>
+            <p class="hint" id="placeNote" aria-live="polite"></p>
+            <button class="pillbtn ghost sm locate" type="button" data-locate>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.6" /><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7" /></svg>
+              Use my exact location
+            </button>
             <p class="hint" id="sunOut"></p>
           </div>
 
           <div class="group">
             <div class="gl" id="gl-cond">Weather</div>
             <div class="tabrow" id="cond" role="group" aria-labelledby="gl-cond"></div>
+            <p class="hint" id="liveNote" aria-live="polite"></p>
           </div>
 
           <div class="group">
@@ -181,7 +190,7 @@
             <div class="seg2" id="timefmt" role="tablist" aria-label="Time format"></div>
           </div>
 
-          <p class="credit">Simulated weather. In Home Assistant, Cielo reads your weather entity and the location of your home.</p>
+          <p class="credit">Live weather by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>), which receives the approximate place on screen. In Home Assistant, Cielo reads your weather entity and the location of your home.</p>
         </aside>
       </div>
 

@@ -1,13 +1,15 @@
 // Live demo: a wall panel on the first screen with its settings beside it, then the same
-// sky as a card, a city gallery and the install steps. Forecast simulation lives in sim.js.
+// sky as a card, a city gallery and the install steps. It opens on the weather outside the
+// visitor's window (live.js); every other choice is simulated (sim.js).
 //
-// Query parameters: city, cond, time (local HH:MM), lang, timefmt, scenery, quality, clock_style,
+// Query parameters: city (here is the visitor's place), cond (live is the real weather), time (local HH:MM), lang, timefmt, scenery, quality, clock_style,
 // clock_size, weather_position, theme (light, dark), show_metrics, show_hourly, show_daily, show_clock, animations, veil, metrics_blur, extra_entities (0 or 1).
 // panel=0 keeps only the screen, for captures; gallery=0 leaves the city gallery out; tour=1 plays
 // a time-lapse that visits every weather in turn.
 // The query string follows the controls through history.replaceState, for shareable links.
 
 import { CITIES, CONDITIONS, DemoHass, clock, localParts } from "./sim.js";
+import { fetchWeather, placeFromTimeZone, weatherAt } from "./live.js";
 
 // Home Assistant element stubs
 
@@ -175,11 +177,21 @@ const GALLERY = [
 ];
 const condName = (key) => CONDITIONS.find(([k]) => k === key)?.[1] ?? (key === "clear-night" ? "Clear night" : key);
 
+// The visitor's place: the city of the browser's time zone, until they share their position.
+
+const HERE = "here";
+const LIVE = "live";
+const zonePlace = placeFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+/** A place with the mild climate of its latitude, for the weather simulated there. */
+const climate = (place) => ({ base: Math.round(27 - Math.abs(place.lat) * 0.4), amp: 4, wind: 10, bearing: 230, ...place });
+const PRESETS = Object.keys(CITIES);
+CITIES[HERE] = climate(zonePlace || { ...CITIES.rome });
+
 // State, hydrated from the query string
 
 const DEFAULTS = {
-  city: "rome",
-  cond: "mixed",
+  city: HERE,
+  cond: LIVE,
   lang: "en",
   timefmt: "language",
   scenery: "mountains",
@@ -190,7 +202,7 @@ const DEFAULTS = {
 };
 const ALLOWED = {
   city: Object.keys(CITIES),
-  cond: [...CONDITIONS.map(([k]) => k), "clear-night"],
+  cond: [LIVE, ...CONDITIONS.map(([k]) => k), "clear-night"],
   lang: LANGS.map(([k]) => k),
   timefmt: TIMEFMTS.map(([k]) => k),
   scenery: SCENERIES.map(([k]) => k),
@@ -200,6 +212,8 @@ const ALLOWED = {
   weather_position: WEATHER_POSITIONS.map(([k]) => k),
 };
 const state = { ...DEFAULTS, yamlKind: "kiosk" };
+// Links made before the live weather leave out the city or the weather that was the default.
+if (params.has("city") || params.has("cond") || params.get("tour") === "1") Object.assign(state, { city: "rome", cond: "mixed" });
 for (const key of Object.keys(DEFAULTS)) {
   const value = params.get(key);
   if (value !== null && ALLOWED[key].includes(value)) state[key] = value;
@@ -621,18 +635,23 @@ function copyButton(btn, getText) {
 const controls = {
   city: chips(
     $("city"),
-    Object.entries(CITIES).map(([k, c]) => [k, c.name]),
+    [[HERE, "My location"], ...PRESETS.map((k) => [k, CITIES[k].name])],
     () => state.city,
     (v) => {
-      // The time of day stays the same when the city changes.
-      const keep = localMinutes(state.city);
+      // The time of day stays the same when the city changes, but real weather stays in the present.
+      const keep = state.cond === LIVE && isLive() ? null : localMinutes(state.city);
       state.city = v;
-      setLocalTime(keep);
+      if (keep !== null) setLocalTime(keep);
       refreshAll();
     },
   ),
-  cond: chips($("cond"), CONDITIONS, () => state.cond, (v) => {
+  cond: chips($("cond"), [[LIVE, "Live"], ...CONDITIONS], () => state.cond, (v) => {
     state.cond = v;
+    // Live means now; from there the timeline follows the real forecast.
+    if (v === LIVE) {
+      stopPlay();
+      clock.offset = 0;
+    }
     refreshAll();
   }),
   scenery: segTabs($("scenery"), SCENERIES, () => state.scenery, (v) => {
@@ -744,6 +763,8 @@ $("play").addEventListener("click", () => {
   const step = tour ? 3 : 6;
   playTimer = setInterval(() => {
     clock.offset += step * 60000;
+    // The real forecast ends, so its time-lapse goes round the next three days.
+    if (state.cond === LIVE && clock.offset > 3 * 86400000) clock.offset -= 3 * 86400000;
     if (tour && n % 50 === 0) {
       state.cond = TOUR[(TOUR.indexOf(state.cond) + 1) % TOUR.length];
       refreshMain();
@@ -762,7 +783,7 @@ if (tour) setTimeout(() => $("play").click(), 1500);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 $("random").addEventListener("click", () => {
   stopPlay();
-  state.city = pick(Object.keys(CITIES).filter((c) => c !== state.city));
+  state.city = pick(PRESETS.filter((c) => c !== state.city));
   state.cond = pick(CONDITIONS.map(([k]) => k).filter((k) => k !== state.cond && k !== "exceptional"));
   dayKey = "";
   paintDay();
@@ -873,7 +894,99 @@ let mainHass;
 let dash;
 let dashHass;
 const tiles = [];
-const hassOpts = () => ({ city: state.city, cond: state.cond, lang: state.lang, timefmt: state.timefmt });
+
+// Real weather, one download per place, renewed every quarter of an hour while it shows.
+const LIVE_FOR = 15 * 60000;
+const live = new Map();
+/** Resolves when the weather of a city is there, or cannot be had. */
+function loadLive(city = state.city) {
+  const known = live.get(city);
+  if (known && realNow() - known.at < (known.weather || !known.done ? LIVE_FOR : 60000)) return known.ready;
+  const item = { at: realNow(), weather: known?.weather, done: false };
+  item.ready = fetchWeather(CITIES[city])
+    .then((weather) => {
+      item.weather = weather;
+      // A position shared from elsewhere brings its own time zone.
+      if (city === HERE && live.get(city) === item) {
+        const [day] = weather.daily.slice(1);
+        const { temperature: hi, templow: lo } = day;
+        Object.assign(CITIES[HERE], { tz: weather.tz, base: (hi + lo) / 2, amp: Math.max(1, (hi - lo) / 2) });
+      }
+    })
+    .catch(() => {})
+    .then(() => {
+      item.done = true;
+      if (live.get(city) === item) refreshAll();
+    });
+  live.set(city, item);
+  return item.ready;
+}
+const liveWeather = () => (state.cond === LIVE ? live.get(state.city)?.weather : undefined);
+
+const hassOpts = () => {
+  const { city, cond, lang, timefmt } = state;
+  const weather = liveWeather();
+  return {
+    city,
+    cond: cond === LIVE ? "mixed" : cond,
+    lang,
+    timefmt,
+    weather: weather && ((at) => weatherAt(weather, CITIES[city], at)),
+  };
+};
+
+let located = false;
+let placeError = "";
+/** The exact position, rounded to about a kilometer: enough for the weather and the sun. */
+function locate(asked) {
+  if (!navigator.geolocation) return void placeFailed(null, asked);
+  for (const b of document.querySelectorAll("[data-locate]")) b.disabled = true;
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      // An answer nobody waited for leaves alone what was chosen in the meantime.
+      for (const b of document.querySelectorAll("[data-locate]")) b.disabled = false;
+      if (!asked && (state.city !== HERE || state.cond !== LIVE || !isLive())) return void updateUI();
+      const round = (v) => Math.round(v * 100) / 100;
+      stopPlay();
+      located = true;
+      placeError = "";
+      Object.assign(CITIES[HERE], { name: "My location", lat: round(coords.latitude), lon: round(coords.longitude) });
+      Object.assign(state, { city: HERE, cond: LIVE });
+      clock.offset = 0;
+      dayKey = "";
+      live.delete(HERE);
+      loadLive();
+      refreshAll();
+    },
+    (error) => placeFailed(error, asked),
+    { maximumAge: 10 * 60000, timeout: 15000 },
+  );
+}
+function placeFailed(error, asked) {
+  if (asked) placeError = error?.code === 1 ? "The browser did not share the position." : "The position is not available right now.";
+  for (const b of document.querySelectorAll("[data-locate]")) b.disabled = false;
+  updatePlace();
+  // On phones the reason is written in the settings sheet.
+  if (asked && !wide.matches) setSheet(true);
+}
+for (const b of document.querySelectorAll("[data-locate]")) b.addEventListener("click", () => locate(true));
+
+function updatePlace() {
+  const item = live.get(state.city);
+  const { name } = CITIES[HERE];
+  const where = located ? "At your position, rounded to about a kilometer." : zonePlace ? `Near ${name}, from the time zone of your browser.` : `In ${name}, because your browser does not tell its time zone.`;
+  $("placeNote").textContent = [state.city === HERE ? where : "", placeError].filter(Boolean).join(" ");
+  $("placeNote").hidden = !$("placeNote").textContent;
+  for (const b of document.querySelectorAll("[data-locate]")) b.hidden = located && state.city === HERE;
+  $("liveNote").textContent =
+    state.cond !== LIVE
+      ? "Simulated weather."
+      : item?.weather
+        ? "The real weather of this place, now and in the days ahead."
+        : item?.done
+          ? "The real weather is not available right now, so this sky is simulated."
+          : "Reading the real weather of this place.";
+}
 
 function refreshMain() {
   if (!mainHass) return;
@@ -990,6 +1103,8 @@ function updateMeter() {
 }
 
 function updateUI() {
+  if (state.cond === LIVE) loadLive();
+  updatePlace();
   $("clock-style-group").hidden = !state.show_clock;
   $("clock-size-group").hidden = !state.show_clock;
   for (const c of Object.values(controls)) c.update();
@@ -1015,7 +1130,9 @@ function updateUI() {
 
 function syncUrl() {
   const q = new URLSearchParams();
-  for (const [key, value] of Object.entries(DEFAULTS)) if (state[key] !== value) q.set(key, state[key]);
+  // City and weather go together, so that a link never depends on the defaults of the day.
+  const scene = state.city !== DEFAULTS.city || state.cond !== DEFAULTS.cond;
+  for (const [key, value] of Object.entries(DEFAULTS)) if (state[key] !== value || (scene && (key === "city" || key === "cond"))) q.set(key, state[key]);
   for (const [key] of TOGGLES) {
     if (key === "extra_entities" && state.weather_position === "top") continue;
     if (state[key] === OFF_BY_DEFAULT.has(key)) q.set(key, state[key] ? "1" : "0");
@@ -1035,6 +1152,7 @@ function syncUrl() {
 setInterval(() => {
   if (!playTimer) updateTime();
   updateMeter();
+  if (state.cond === LIVE && !document.hidden) loadLive();
 }, 5000);
 
 // Loading screen
@@ -1117,6 +1235,8 @@ async function start() {
     if (entries[entries.length - 1].isIntersecting) requestAnimationFrame(updateMeter);
   }).observe($("stage"));
   sizeStage();
+  // The first sky is the real one, unless the weather takes too long to arrive.
+  if (state.cond === LIVE) await Promise.race([loadLive(), new Promise((resolve) => setTimeout(resolve, 3000))]);
   main = document.createElement("cielo-weather-card");
   main.setConfig(heroConfig());
   $("slot").appendChild(main);
@@ -1136,6 +1256,12 @@ async function start() {
   measurePull();
   updateUI();
 }
+
+// Visitors who already allowed the position on this site get it from the start.
+navigator.permissions
+  ?.query({ name: "geolocation" })
+  .then((p) => p.state === "granted" && state.city === HERE && state.cond === LIVE && !params.has("time") && locate(false))
+  .catch(() => {});
 
 updateUI();
 start().catch((err) => {
