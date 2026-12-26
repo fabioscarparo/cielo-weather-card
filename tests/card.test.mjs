@@ -500,6 +500,67 @@ test("language and time_format decide how dates and times read", () => {
   assert.equal(ctx.localizedHass(hass, { language: "auto", time_format: "auto" }), hass, "auto changes nothing");
 });
 
+// Time zone and coordinates of another city
+
+const NEW_YORK = { language: "en", locale: { language: "en-GB", time_zone: "local" }, config: { time_zone: "America/New_York", latitude: 40.7, longitude: -74, location_name: "Home" }, states: {} };
+const SYDNEY = { time_zone: "Australia/Sydney", latitude: -33.87, longitude: 151.21 };
+
+test("time_zone and coordinates are ignored when they are not valid", () => {
+  const { card } = setup();
+  card._build = () => {};
+  const read = (config) => {
+    card.setConfig({ entity: "weather.home", ...config });
+    return [card._config.time_zone, card._config.latitude, card._config.longitude];
+  };
+  assert.deepEqual(read({}), [undefined, undefined, undefined]);
+  assert.deepEqual(read(SYDNEY), ["Australia/Sydney", -33.87, 151.21]);
+  assert.deepEqual(read({ time_zone: " Asia/Tokyo ", latitude: "35.68", longitude: "139.69" }), ["Asia/Tokyo", 35.68, 139.69]);
+  assert.deepEqual(read({ latitude: 0, longitude: 0 }), [undefined, 0, 0], "zero is a place");
+  assert.deepEqual(read({ time_zone: "Tokyo", latitude: 35.68 }), [undefined, undefined, undefined], "half a position is none");
+  assert.deepEqual(read({ time_zone: 9, latitude: 91, longitude: 10 }), [undefined, undefined, undefined]);
+  assert.deepEqual(read({ time_zone: null, latitude: null, longitude: null }), [undefined, undefined, undefined]);
+});
+
+test("time_zone and coordinates replace Home Assistant's, one independently of the other", () => {
+  const { ctx } = setup();
+  const at = Date.UTC(2026, 11, 25, 19, 10);
+  const { latitude, longitude, time_zone } = SYDNEY;
+  const zoned = ctx.localizedHass(NEW_YORK, { time_zone });
+  assert.match(ctx.formatTime(at, zoned), /^0?6:10$/);
+  assert.equal(ctx.dateParts(at, zoned).key, "2026-12-26");
+  assert.deepEqual([zoned.config.latitude, zoned.config.location_name], [40.7, "Home"], "the rest of the home stays");
+  const placed = ctx.localizedHass(NEW_YORK, { latitude, longitude });
+  assert.deepEqual([placed.config.latitude, placed.config.longitude], [latitude, longitude]);
+  assert.deepEqual([placed.config.time_zone, placed.locale.time_zone], ["America/New_York", "local"]);
+  assert.deepEqual([NEW_YORK.config.latitude, NEW_YORK.locale.time_zone], [40.7, "local"], "Home Assistant's own data is not touched");
+  assert.equal(ctx.localizedHass(NEW_YORK, { language: "auto", time_format: "auto" }), NEW_YORK);
+});
+
+test("cards of the same entity keep the days, the sun, and the night of their own city", () => {
+  const { ctx, card: home } = setup();
+  const now = Date.UTC(2026, 11, 25, 19, 10); // 14:10 in New York, 06:10 the next day in Sydney.
+  vm.runInContext(`Date.now = () => ${now}`, ctx);
+  const hass = { ...NEW_YORK, locale: { ...NEW_YORK.locale, time_zone: "server" }, states: { "weather.home": { state: "sunny", attributes: { temperature: 20 } } } };
+  const hourly = Array.from({ length: 48 }, (_, i) => ({ t: Date.UTC(2026, 11, 25, 19) + i * HOUR, temp: 20, cond: "sunny" }));
+  const away = vm.runInContext("new CieloWeatherCard()", ctx);
+  away._config = { ...home._config, ...SYDNEY };
+  for (const card of [home, away]) {
+    card._hass = hass;
+    card._lh = ctx.localizedHass(hass, card._config);
+    card._forecast = { hourly, daily: null, twice_daily: null };
+    card._model = card._buildModel();
+  }
+  const first = (card) => [card._model.todayKey, card._model.hourly[0].key, card._model.hourly[0].hour];
+  assert.deepEqual(first(home), ["2026-12-25", "2026-12-25", 14]);
+  assert.deepEqual(first(away), ["2026-12-26", "2026-12-26", 6]);
+  const sun = (card) => card._sunDay(card._model.todayKey, now).map((e) => `${e.type} ${ctx.formatTime(e.t, card._lh)}`).join(", ");
+  assert.match(sun(home), /^rise 0?7:1\d, set 16:3\d$/);
+  assert.match(sun(away), /^rise 0?5:4\d, set 20:0\d$/);
+  const midnight = Date.UTC(2026, 11, 26, 5);
+  const isUp = (card) => ctx.isSunUp(midnight, card._model.lat, card._model.lon);
+  assert.deepEqual([isUp(home), isUp(away)], [false, true], "midnight in New York is 16:00 in Sydney");
+});
+
 test("the language option sets the layout direction, auto leaves it to the page", () => {
   const { ctx, card } = setup();
   const wrap = card._els.wrap;
@@ -555,6 +616,24 @@ test("switching regional language redraws the hourly graph immediately", () => {
   const gbSvg = card._els.graph.innerHTML;
   assert.match(gbSvg, /15:00/);
   assert.notEqual(gbSvg, usSvg);
+
+  card._config.time_zone = "Asia/Tokyo";
+  card._lh = ctx.localizedHass(base, card._config);
+  card._renderGraph();
+  assert.match(card._els.graph.innerHTML, /00:00/, "so does another time zone");
+});
+
+test("the editor offers the time zones by city name, and any coordinates", () => {
+  const { ctx } = setup();
+  const section = () => plain(ctx.editorSchema({ language: "en", states: {} }, {})).pop();
+  assert.equal(section().name, "location", "last, because most cards never need it");
+  const [zone, { schema: position }] = section().schema;
+  assert.equal(section().flatten, true, "the options stay at the top level of the configuration");
+  assert.equal(zone.selector.select.custom_value, true);
+  assert.deepEqual(zone.selector.select.options.find((o) => o.value === "America/New_York"), { value: "America/New_York", label: "America/New York" });
+  assert.deepEqual(position.map((f) => [f.name, f.selector.number.step]), [["latitude", "any"], ["longitude", "any"]]);
+  vm.runInContext("Intl.supportedValuesOf = undefined", ctx);
+  assert.deepEqual(section().schema[0].selector.select.options, [], "older browsers get a free text field");
 });
 
 test("the arrow keys follow the direction the hourly graph is drawn in", () => {

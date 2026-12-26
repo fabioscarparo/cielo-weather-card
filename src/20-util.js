@@ -81,6 +81,26 @@ function timeZoneOf(hass) {
   return undefined; // "local" or unset delegates to the browser time zone.
 }
 
+// An IANA time zone name this browser knows, such as "Asia/Tokyo", or undefined.
+function normalizeTimeZone(value) {
+  const zone = typeof value === "string" ? value.trim() : "";
+  if (!zone) return undefined;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return zone;
+  } catch (err) {
+    return undefined;
+  }
+}
+
+// Coordinates count only as a valid pair: half of one would point the sky at an unrelated place.
+function normalizeCoordinates(latitude, longitude) {
+  const lat = num(latitude);
+  const lon = num(longitude);
+  if (lat === undefined || lon === undefined || Math.abs(lat) > 90 || Math.abs(lon) > 180) return {};
+  return { latitude: lat, longitude: lon };
+}
+
 function hour12Of(hass) {
   const f = hass?.locale?.time_format;
   if (f === "12") return true;

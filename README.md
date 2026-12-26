@@ -224,6 +224,7 @@ Every option below is available in the built-in Home Assistant visual editor as 
 | `sky_height` | `220` | Sky height in pixels for `card` layout (`140` to `420` in editor, `120` to `600` in YAML). |
 | `language` | `auto` | Language of the card. `auto` follows Home Assistant; otherwise one of `en`, `it`, `de`, `fr`, `es`, `pt`, `cs`, `nb`, `hu`, `pl`, `nl`, `da`, `sv`, `bg`, `ru`, `sk`, `sl`, `th`, `he`, or `el`. Add a region, such as `en-GB`, for its own date and time style. |
 | `time_format` | `auto` | Clock format in the whole card: `auto`, `12h`, or `24h`. `auto` follows Home Assistant, where the format can depend on the language. |
+| `time_zone`, `latitude`, `longitude` | Home Assistant's | Only for a card that shows the weather of another city. See [Another location](#another-location-time_zone-latitude-longitude). |
 | `scenery` | `mountains` | Horizon silhouette: `mountains`, `hills`, or `none`. |
 | `tap_action` | `more-info` | Home Assistant action triggered when tapping the sky (`more-info`, `navigate`, `url`, `perform-action`, `assist`, or `none`). Metric badges, extra entities, and the forecast keep their own interactions. |
 
@@ -301,6 +302,22 @@ extra_entities:
 | `icon` | Entity icon | Any `mdi:` icon. |
 
 They sit in the top corner opposite the title and scroll sideways when the screen is too narrow for all of them. When `weather_position: top` is active, `extra_entities` are disabled so the top-right corner stays clear for the temperature block. Tapping one opens its more-info dialog. Their states come from Home Assistant, so they stay in its language when the card uses another `language`.
+### Another location (`time_zone`, `latitude`, `longitude`)
+
+You do not need these for the weather at home: Cielo takes the time zone and the position from Home Assistant. Set them only on a card that shows another city, so its clock, days, sunrise, sunset, sun, and moon are the ones of that place. They are also in the **Another location** section of the visual editor.
+
+```yaml
+type: custom:cielo-weather-card
+entity: weather.tokyo
+time_zone: Asia/Tokyo
+latitude: 35.68
+longitude: 139.69
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `time_zone` | Home Assistant's | [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), such as `Europe/Lisbon`. An unknown name is ignored. |
+| `latitude`, `longitude` | Home Assistant's | Position in decimal degrees, negative for south and west. Both are needed. |
 
 ### CSS theme variables
 

@@ -780,6 +780,9 @@ class CieloWeatherCard extends HTMLElement {
     merged.weather_position = WEATHER_POSITIONS.includes(merged.weather_position) ? merged.weather_position : DEFAULTS.weather_position;
     merged.language = normalizeLanguage(merged.language);
     merged.time_format = TIME_FORMATS.includes(merged.time_format) ? merged.time_format : DEFAULTS.time_format;
+    merged.time_zone = normalizeTimeZone(config.time_zone);
+    const { latitude, longitude } = normalizeCoordinates(config.latitude, config.longitude);
+    Object.assign(merged, { latitude, longitude });
     if (!Array.isArray(merged.metrics)) merged.metrics = DEFAULTS.metrics.slice();
     const sensors = {};
     if (config.sensors && typeof config.sensors === "object") {
@@ -1434,7 +1437,7 @@ class CieloWeatherCard extends HTMLElement {
   // Data normalization and view model
 
   _buildModel() {
-    const hass = this._hass;
+    const hass = this._lh;
     const c = this._config;
     const so = hass.states[c.entity];
     if (!so) return null;
@@ -1460,12 +1463,13 @@ class CieloWeatherCard extends HTMLElement {
       if (gap < 3 * 3600000) hourly = legacy;
       else daily = legacy;
     }
-    hourly = (hourly || []).filter((h) => h.t > now - 3600000);
-    for (const h of hourly) {
-      const p = dateParts(h.t, hass);
-      h.key = p.key;
-      h.hour = p.hour;
-    }
+    // Copied, because cards of the same entity share the cached forecast and each can have its own time zone.
+    hourly = (hourly || [])
+      .filter((h) => h.t > now - 3600000)
+      .map((h) => {
+        const { key, hour } = dateParts(h.t, hass);
+        return { ...h, key, hour };
+      });
     const hoursByDay = new Map();
     for (const h of hourly) {
       if (!hoursByDay.has(h.key)) hoursByDay.set(h.key, []);
@@ -1683,7 +1687,7 @@ class CieloWeatherCard extends HTMLElement {
         }
       }
       if (day) {
-        const p = dateParts(day.t, this._hass);
+        const p = dateParts(day.t, this._lh);
         const noon = day.t + ((13 - p.hour) * 60 - p.minute) * 60000;
         return { kind: "day", t: noon, key: day.key, v: { ...day, temp: day.high }, day };
       }
@@ -1715,10 +1719,10 @@ class CieloWeatherCard extends HTMLElement {
 
   _sunDay(key, around) {
     const m = this._model;
-    const cacheKey = `${key}|${m.lat}|${m.lon}|${timeZoneOf(this._hass) || ""}`;
+    const cacheKey = `${key}|${m.lat}|${m.lon}|${timeZoneOf(this._lh) || ""}`;
     if (!this._sunCache) this._sunCache = new Map();
     if (!this._sunCache.has(cacheKey)) {
-      const ev = sunEvents(around - 30 * 3600000, around + 30 * 3600000, m.lat, m.lon).filter((e) => dateParts(e.t, this._hass).key === key);
+      const ev = sunEvents(around - 30 * 3600000, around + 30 * 3600000, m.lat, m.lon).filter((e) => dateParts(e.t, this._lh).key === key);
       this._sunCache.set(cacheKey, ev);
       if (this._sunCache.size > 40) this._sunCache.delete(this._sunCache.keys().next().value);
     }
@@ -2130,7 +2134,7 @@ class CieloWeatherCard extends HTMLElement {
     const width = Math.round(e.graph.clientWidth || e.card.clientWidth || 360);
     const m = this._model;
     const hass = this._lh;
-    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp, this._rtl ? "rtl" : ""].join("|");
+    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, timeZoneOf(hass) || "", m.lat, m.lon, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp, this._rtl ? "rtl" : ""].join("|");
     this._win = win;
     if (key === this._graphKey && this._graph) return;
     this._graphKey = key;

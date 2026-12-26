@@ -193,6 +193,11 @@ const STRINGS = {
     helper_layout: "Wall panel turns a Panel view into a full-screen living sky with a large clock and translucent forecast.",
     editor_language: "Language",
     editor_time_format: "Time format",
+    section_location: "Another location",
+    editor_time_zone: "Time zone",
+    editor_latitude: "Latitude",
+    editor_longitude: "Longitude",
+    helper_time_zone: "For the weather of another city, set its time zone and both coordinates. Leave blank to use Home Assistant's.",
   },
   it: {
     now: "Adesso",
@@ -310,6 +315,11 @@ const STRINGS = {
     helper_layout: "Pannello a parete trasforma una vista Pannello in un display a tutto schermo con cielo vivo, grande orologio e previsioni.",
     editor_language: "Lingua",
     editor_time_format: "Formato ora",
+    section_location: "Altra località",
+    editor_time_zone: "Fuso orario",
+    editor_latitude: "Latitudine",
+    editor_longitude: "Longitudine",
+    helper_time_zone: "Per il meteo di un'altra città, imposta il suo fuso orario ed entrambe le coordinate. Lascia vuoto per usare i dati di Home Assistant.",
   },
   de: {
     now: "Jetzt",
@@ -427,6 +437,11 @@ const STRINGS = {
     helper_layout: "Wandpanel verwandelt eine Panel-Ansicht in ein Vollbild-Display mit lebendigem Himmel, großer Uhr und Vorhersage.",
     editor_language: "Sprache",
     editor_time_format: "Zeitformat",
+    section_location: "Anderer Ort",
+    editor_time_zone: "Zeitzone",
+    editor_latitude: "Breitengrad",
+    editor_longitude: "Längengrad",
+    helper_time_zone: "Für das Wetter einer anderen Stadt deren Zeitzone und beide Koordinaten angeben. Leer lassen, um die Werte aus Home Assistant zu verwenden.",
   },
   fr: {
     now: "Maintenant",
@@ -544,6 +559,11 @@ const STRINGS = {
     helper_layout: "Panneau mural transforme une vue panneau en écran complet avec ciel vivant, grande horloge et prévisions translucides.",
     editor_language: "Langue",
     editor_time_format: "Format de l'heure",
+    section_location: "Autre lieu",
+    editor_time_zone: "Fuseau horaire",
+    editor_latitude: "Latitude",
+    editor_longitude: "Longitude",
+    helper_time_zone: "Pour la météo d'une autre ville, indiquez son fuseau horaire et ses deux coordonnées. Laissez vide pour utiliser les valeurs de Home Assistant.",
   },
   es: {
     now: "Ahora",
@@ -661,6 +681,11 @@ const STRINGS = {
     helper_layout: "Panel de pared convierte una vista de panel en una pantalla completa con cielo vivo, reloj grande y previsión translúcida.",
     editor_language: "Idioma",
     editor_time_format: "Formato de hora",
+    section_location: "Otra ubicación",
+    editor_time_zone: "Zona horaria",
+    editor_latitude: "Latitud",
+    editor_longitude: "Longitud",
+    helper_time_zone: "Para el tiempo de otra ciudad, indica su zona horaria y ambas coordenadas. Déjalo vacío para usar los valores de Home Assistant.",
   },
   cs: {
     now: "Teď",
@@ -778,6 +803,11 @@ const STRINGS = {
     helper_layout: "Nástěnný panel promění zobrazení typu Panel v celoobrazovkovou živou oblohu s velkými hodinami a průsvitnou předpovědí.",
     editor_language: "Jazyk",
     editor_time_format: "Formát času",
+    section_location: "Jiné místo",
+    editor_time_zone: "Časové pásmo",
+    editor_latitude: "Zeměpisná šířka",
+    editor_longitude: "Zeměpisná délka",
+    helper_time_zone: "Pro počasí v jiném městě nastavte jeho časové pásmo a obě souřadnice. Ponechte prázdné, chcete-li použít hodnoty z Home Assistantu.",
   },
   nb: {
     now: "Nå",
@@ -895,6 +925,11 @@ const STRINGS = {
     helper_layout: "Veggpanel gjør en panelvisning om til en fullskjerm med levende himmel, stor klokke og gjennomsiktig prognose.",
     editor_language: "Språk",
     editor_time_format: "Tidsformat",
+    section_location: "Et annet sted",
+    editor_time_zone: "Tidssone",
+    editor_latitude: "Breddegrad",
+    editor_longitude: "Lengdegrad",
+    helper_time_zone: "For været i en annen by angir du tidssonen og begge koordinatene. La stå tomt for å bruke verdiene fra Home Assistant.",
   },
   sv: {
     now: "Nu",
@@ -1012,6 +1047,11 @@ const STRINGS = {
     helper_layout: "Väggpanel förvandlar en panelvy till en levande helskärmshimmel med stor klocka och genomskinlig prognos.",
     editor_language: "Språk",
     editor_time_format: "Tidsformat",
+    section_location: "En annan plats",
+    editor_time_zone: "Tidszon",
+    editor_latitude: "Latitud",
+    editor_longitude: "Longitud",
+    helper_time_zone: "För vädret i en annan stad anger du dess tidszon och båda koordinaterna. Lämna tomt för att använda värdena från Home Assistant.",
   },
   bg: {
     now: "Сега",
@@ -1129,6 +1169,11 @@ const STRINGS = {
     helper_layout: "Стенният панел превръща изгледа тип „Панел“ в живо небе на цял екран с голям часовник и полупрозрачна прогноза.",
     editor_language: "Език",
     editor_time_format: "Формат на часа",
+    section_location: "Друго място",
+    editor_time_zone: "Часова зона",
+    editor_latitude: "Географска ширина",
+    editor_longitude: "Географска дължина",
+    helper_time_zone: "За времето в друг град задайте неговата часова зона и двете координати. Оставете празно, за да се използват стойностите от Home Assistant.",
   },
   hu: {
     now: "Most",
@@ -1246,6 +1291,11 @@ const STRINGS = {
     helper_layout: "A fali kijelző a panelnézetet teljes képernyős, animált égbolttá alakítja nagy órával és áttetsző előrejelzési szekcióval.",
     editor_language: "Nyelv",
     editor_time_format: "Időformátum",
+    section_location: "Másik hely",
+    editor_time_zone: "Időzóna",
+    editor_latitude: "Szélességi fok",
+    editor_longitude: "Hosszúsági fok",
+    helper_time_zone: "Egy másik város időjárásához add meg az időzónáját és mindkét koordinátáját. Hagyd üresen a Home Assistant értékeinek használatához.",
   },
   pl: {
     now: "Teraz",
@@ -1363,6 +1413,11 @@ const STRINGS = {
     helper_layout: "W układzie „Panel ścienny” widok typu „Panel” wyświetla na całym ekranie animowane niebo, duży zegar i prognozę pogody na półprzezroczystym tle.",
     editor_language: "Język",
     editor_time_format: "Format czasu",
+    section_location: "Inna lokalizacja",
+    editor_time_zone: "Strefa czasowa",
+    editor_latitude: "Szerokość geograficzna",
+    editor_longitude: "Długość geograficzna",
+    helper_time_zone: "Dla pogody w innym mieście ustaw jego strefę czasową i obie współrzędne. Pozostaw puste, aby użyć wartości z Home Assistant.",
   },
   nl: {
     now: "Nu",
@@ -1480,6 +1535,11 @@ const STRINGS = {
     helper_layout: "Wandpaneel maakt van een paneelweergave een schermvullend display met levende lucht, grote klok en doorschijnende verwachting.",
     editor_language: "Taal",
     editor_time_format: "Tijdnotatie",
+    section_location: "Andere locatie",
+    editor_time_zone: "Tijdzone",
+    editor_latitude: "Breedtegraad",
+    editor_longitude: "Lengtegraad",
+    helper_time_zone: "Stel voor het weer van een andere stad de tijdzone en beide coördinaten in. Laat leeg om de waarden van Home Assistant te gebruiken.",
   },
   da: {
     now: "Nu",
@@ -1597,6 +1657,11 @@ const STRINGS = {
     helper_layout: "Vægpanel gør en panelvisning til en fuldskærm med levende himmel, stort ur og gennemsigtig prognose.",
     editor_language: "Sprog",
     editor_time_format: "Tidsformat",
+    section_location: "Et andet sted",
+    editor_time_zone: "Tidszone",
+    editor_latitude: "Breddegrad",
+    editor_longitude: "Længdegrad",
+    helper_time_zone: "For vejret i en anden by skal du angive byens tidszone og begge koordinater. Lad feltet stå tomt for at bruge værdierne fra Home Assistant.",
   },
   he: {
     now: "עכשיו",
@@ -1714,6 +1779,11 @@ const STRINGS = {
     helper_layout: "פאנל קיר הופך תצוגת פאנל למסך מלא עם שמיים חיים, שעון גדול ותחזית שקופה למחצה.",
     editor_language: "שפה",
     editor_time_format: "פורמט זמן",
+    section_location: "מיקום אחר",
+    editor_time_zone: "אזור זמן",
+    editor_latitude: "קו רוחב",
+    editor_longitude: "קו אורך",
+    helper_time_zone: "למזג האוויר של עיר אחרת, הגדירו את אזור הזמן שלה ואת שתי הקואורדינטות. השאירו ריק כדי להשתמש בערכים של Home Assistant.",
   },
   pt: {
     now: "Agora",
@@ -1831,6 +1901,11 @@ const STRINGS = {
     helper_layout: "O painel de parede transforma uma vista Painel num céu vivo em ecrã inteiro, com um relógio grande e uma previsão translúcida.",
     editor_language: "Idioma",
     editor_time_format: "Formato da hora",
+    section_location: "Outra localização",
+    editor_time_zone: "Fuso horário",
+    editor_latitude: "Latitude",
+    editor_longitude: "Longitude",
+    helper_time_zone: "Para o tempo de outra cidade, defina o fuso horário e ambas as coordenadas. Deixe em branco para usar os valores do Home Assistant.",
   },
   th: {
     now: "ตอนนี้",
@@ -1948,6 +2023,11 @@ const STRINGS = {
     helper_layout: "แผงติดผนังเปลี่ยนมุมมองแบบแผงให้เป็นท้องฟ้ามีชีวิตแบบเต็มจอ พร้อมนาฬิกาขนาดใหญ่และพยากรณ์แบบโปร่งแสง",
     editor_language: "ภาษา",
     editor_time_format: "รูปแบบเวลา",
+    section_location: "ตำแหน่งที่ตั้งอื่น",
+    editor_time_zone: "เขตเวลา",
+    editor_latitude: "ละติจูด",
+    editor_longitude: "ลองจิจูด",
+    helper_time_zone: "สำหรับสภาพอากาศของเมืองอื่น ให้ตั้งเขตเวลาและพิกัดทั้งสองค่าของเมืองนั้น เว้นว่างไว้เพื่อใช้ค่าจาก Home Assistant",
   },
   el: {
     now: "Τώρα",
@@ -2065,6 +2145,11 @@ const STRINGS = {
     helper_layout: "Το πάνελ τοίχου μετατρέπει μια προβολή πάνελ σε προβολή πλήρους οθόνης με ζωντανό ουρανό, μεγάλο ρολόι και ημιδιαφανή πρόβλεψη.",
     editor_language: "Γλώσσα",
     editor_time_format: "Μορφή ώρας",
+    section_location: "Άλλη τοποθεσία",
+    editor_time_zone: "Ζώνη ώρας",
+    editor_latitude: "Γεωγραφικό πλάτος",
+    editor_longitude: "Γεωγραφικό μήκος",
+    helper_time_zone: "Για τον καιρό μιας άλλης πόλης, ορίστε τη ζώνη ώρας της και τις δύο συντεταγμένες. Αφήστε το κενό για να χρησιμοποιηθούν οι τιμές του Home Assistant.",
   },
   ru: {
     now: "Сейчас",
@@ -2182,6 +2267,11 @@ const STRINGS = {
     helper_layout: "Настенная панель превращает вкладку типа «Панель» в живое небо на весь экран с крупными часами и полупрозрачным прогнозом.",
     editor_language: "Язык",
     editor_time_format: "Формат времени",
+    section_location: "Другое место",
+    editor_time_zone: "Часовой пояс",
+    editor_latitude: "Широта",
+    editor_longitude: "Долгота",
+    helper_time_zone: "Для погоды в другом городе укажите его часовой пояс и обе координаты. Оставьте пустым, чтобы использовать значения из Home Assistant.",
   },
   sk: {
     now: "Teraz",
@@ -2299,6 +2389,11 @@ const STRINGS = {
     helper_layout: "Nástenný panel zmení zobrazenie typu Panel na živú oblohu na celú obrazovku s veľkými hodinami a priesvitnou predpoveďou.",
     editor_language: "Jazyk",
     editor_time_format: "Formát času",
+    section_location: "Iné miesto",
+    editor_time_zone: "Časové pásmo",
+    editor_latitude: "Zemepisná šírka",
+    editor_longitude: "Zemepisná dĺžka",
+    helper_time_zone: "Pre počasie v inom meste nastavte jeho časové pásmo a obe súradnice. Ak chcete použiť hodnoty z Home Assistanta, nechajte pole prázdne.",
   },
   sl: {
     now: "Zdaj",
@@ -2416,6 +2511,11 @@ const STRINGS = {
     helper_layout: "Stenski zaslon spremeni pogled vrste Panel v živo nebo čez celoten zaslon, z veliko uro in prosojno napovedjo.",
     editor_language: "Jezik",
     editor_time_format: "Oblika časa",
+    section_location: "Druga lokacija",
+    editor_time_zone: "Časovni pas",
+    editor_latitude: "Zemljepisna širina",
+    editor_longitude: "Zemljepisna dolžina",
+    helper_time_zone: "Za vreme v drugem mestu nastavite njegov časovni pas in obe koordinati. Pustite prazno, če želite uporabiti vrednosti iz Home Assistanta.",
   },
 };
 
@@ -2509,7 +2609,9 @@ function localizedHass(hass, config) {
   // Picking the language Home Assistant already uses keeps its region.
   if (lang && lang === baseLang(hass)) lang = hass.locale?.language || hass.language || lang;
   const tf = config?.time_format === "12h" ? "12" : config?.time_format === "24h" ? "24" : null;
-  if (!lang && !tf) return hass;
+  const { time_zone: zone, latitude, longitude } = config || {};
+  const placed = latitude !== undefined && longitude !== undefined;
+  if (!lang && !tf && !zone && !placed) return hass;
   const locale = { ...hass.locale };
   if (lang) {
     locale.language = lang;
@@ -2517,7 +2619,14 @@ function localizedHass(hass, config) {
     if (!tf && locale.time_format === "system") locale.time_format = "language";
   }
   if (tf) locale.time_format = tf;
-  return { ...hass, language: lang || hass.language, locale };
+  const home = { ...hass.config };
+  if (zone) {
+    // "server" reads the zone from the config below instead of the browser.
+    locale.time_zone = "server";
+    home.time_zone = zone;
+  }
+  if (placed) Object.assign(home, { latitude, longitude });
+  return { ...hass, language: lang || hass.language, locale, config: home };
 }
 
 // ---- 20-util.js ----
@@ -2602,6 +2711,26 @@ function timeZoneOf(hass) {
   const tz = hass?.locale?.time_zone;
   if (tz === "server") return hass?.config?.time_zone || undefined;
   return undefined; // "local" or unset delegates to the browser time zone.
+}
+
+// An IANA time zone name this browser knows, such as "Asia/Tokyo", or undefined.
+function normalizeTimeZone(value) {
+  const zone = typeof value === "string" ? value.trim() : "";
+  if (!zone) return undefined;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return zone;
+  } catch (err) {
+    return undefined;
+  }
+}
+
+// Coordinates count only as a valid pair: half of one would point the sky at an unrelated place.
+function normalizeCoordinates(latitude, longitude) {
+  const lat = num(latitude);
+  const lon = num(longitude);
+  if (lat === undefined || lon === undefined || Math.abs(lat) > 90 || Math.abs(lon) > 180) return {};
+  return { latitude: lat, longitude: lon };
 }
 
 function hour12Of(hass) {
@@ -7069,6 +7198,9 @@ class CieloWeatherCard extends HTMLElement {
     merged.weather_position = WEATHER_POSITIONS.includes(merged.weather_position) ? merged.weather_position : DEFAULTS.weather_position;
     merged.language = normalizeLanguage(merged.language);
     merged.time_format = TIME_FORMATS.includes(merged.time_format) ? merged.time_format : DEFAULTS.time_format;
+    merged.time_zone = normalizeTimeZone(config.time_zone);
+    const { latitude, longitude } = normalizeCoordinates(config.latitude, config.longitude);
+    Object.assign(merged, { latitude, longitude });
     if (!Array.isArray(merged.metrics)) merged.metrics = DEFAULTS.metrics.slice();
     const sensors = {};
     if (config.sensors && typeof config.sensors === "object") {
@@ -7723,7 +7855,7 @@ class CieloWeatherCard extends HTMLElement {
   // Data normalization and view model
 
   _buildModel() {
-    const hass = this._hass;
+    const hass = this._lh;
     const c = this._config;
     const so = hass.states[c.entity];
     if (!so) return null;
@@ -7749,12 +7881,13 @@ class CieloWeatherCard extends HTMLElement {
       if (gap < 3 * 3600000) hourly = legacy;
       else daily = legacy;
     }
-    hourly = (hourly || []).filter((h) => h.t > now - 3600000);
-    for (const h of hourly) {
-      const p = dateParts(h.t, hass);
-      h.key = p.key;
-      h.hour = p.hour;
-    }
+    // Copied, because cards of the same entity share the cached forecast and each can have its own time zone.
+    hourly = (hourly || [])
+      .filter((h) => h.t > now - 3600000)
+      .map((h) => {
+        const { key, hour } = dateParts(h.t, hass);
+        return { ...h, key, hour };
+      });
     const hoursByDay = new Map();
     for (const h of hourly) {
       if (!hoursByDay.has(h.key)) hoursByDay.set(h.key, []);
@@ -7972,7 +8105,7 @@ class CieloWeatherCard extends HTMLElement {
         }
       }
       if (day) {
-        const p = dateParts(day.t, this._hass);
+        const p = dateParts(day.t, this._lh);
         const noon = day.t + ((13 - p.hour) * 60 - p.minute) * 60000;
         return { kind: "day", t: noon, key: day.key, v: { ...day, temp: day.high }, day };
       }
@@ -8004,10 +8137,10 @@ class CieloWeatherCard extends HTMLElement {
 
   _sunDay(key, around) {
     const m = this._model;
-    const cacheKey = `${key}|${m.lat}|${m.lon}|${timeZoneOf(this._hass) || ""}`;
+    const cacheKey = `${key}|${m.lat}|${m.lon}|${timeZoneOf(this._lh) || ""}`;
     if (!this._sunCache) this._sunCache = new Map();
     if (!this._sunCache.has(cacheKey)) {
-      const ev = sunEvents(around - 30 * 3600000, around + 30 * 3600000, m.lat, m.lon).filter((e) => dateParts(e.t, this._hass).key === key);
+      const ev = sunEvents(around - 30 * 3600000, around + 30 * 3600000, m.lat, m.lon).filter((e) => dateParts(e.t, this._lh).key === key);
       this._sunCache.set(cacheKey, ev);
       if (this._sunCache.size > 40) this._sunCache.delete(this._sunCache.keys().next().value);
     }
@@ -8419,7 +8552,7 @@ class CieloWeatherCard extends HTMLElement {
     const width = Math.round(e.graph.clientWidth || e.card.clientWidth || 360);
     const m = this._model;
     const hass = this._lh;
-    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp, this._rtl ? "rtl" : ""].join("|");
+    const key = [win.mode, win.t0, win.t1, width, langOf(hass), dateLocale(hass) || "", hass.locale?.time_format, hass.locale?.number_format, timeZoneOf(hass) || "", m.lat, m.lon, Math.floor(m.now / 60000), this._config.decimals, this._dataVersion, m.units.temp, this._rtl ? "rtl" : ""].join("|");
     this._win = win;
     if (key === this._graphKey && this._graph) return;
     this._graphKey = key;
@@ -9251,6 +9384,15 @@ function extrasFromForm(form, previous) {
   });
 }
 
+// Every time zone the browser knows, searchable by city. Older browsers without the list still accept a typed name.
+function timeZoneOptions() {
+  try {
+    return Intl.supportedValuesOf("timeZone").map((value) => ({ value, label: value.replace(/_/g, " ") }));
+  } catch (err) {
+    return [];
+  }
+}
+
 function editorSchema(hass, config) {
   const kiosk = config?.layout === "kiosk";
   const showClock = config?.show_clock !== undefined ? Boolean(config.show_clock) : kiosk;
@@ -9430,6 +9572,24 @@ function editorSchema(hass, config) {
             name,
             selector: { entity: { filter: { domain: ["sensor", "number", "input_number"] } } },
           })),
+        },
+      ],
+    },
+    // Last and closed: only the weather of another city needs it.
+    {
+      name: "location",
+      type: "expandable",
+      flatten: true,
+      title: t(hass, "section_location"),
+      schema: [
+        { name: "time_zone", selector: { select: { mode: "dropdown", custom_value: true, options: timeZoneOptions() } } },
+        {
+          type: "grid",
+          name: "",
+          schema: [
+            { name: "latitude", selector: { number: { min: -90, max: 90, step: "any", mode: "box" } } },
+            { name: "longitude", selector: { number: { min: -180, max: 180, step: "any", mode: "box" } } },
+          ],
         },
       ],
     },

@@ -38,6 +38,15 @@ function extrasFromForm(form, previous) {
   });
 }
 
+// Every time zone the browser knows, searchable by city. Older browsers without the list still accept a typed name.
+function timeZoneOptions() {
+  try {
+    return Intl.supportedValuesOf("timeZone").map((value) => ({ value, label: value.replace(/_/g, " ") }));
+  } catch (err) {
+    return [];
+  }
+}
+
 function editorSchema(hass, config) {
   const kiosk = config?.layout === "kiosk";
   const showClock = config?.show_clock !== undefined ? Boolean(config.show_clock) : kiosk;
@@ -217,6 +226,24 @@ function editorSchema(hass, config) {
             name,
             selector: { entity: { filter: { domain: ["sensor", "number", "input_number"] } } },
           })),
+        },
+      ],
+    },
+    // Last and closed: only the weather of another city needs it.
+    {
+      name: "location",
+      type: "expandable",
+      flatten: true,
+      title: t(hass, "section_location"),
+      schema: [
+        { name: "time_zone", selector: { select: { mode: "dropdown", custom_value: true, options: timeZoneOptions() } } },
+        {
+          type: "grid",
+          name: "",
+          schema: [
+            { name: "latitude", selector: { number: { min: -90, max: 90, step: "any", mode: "box" } } },
+            { name: "longitude", selector: { number: { min: -180, max: 180, step: "any", mode: "box" } } },
+          ],
         },
       ],
     },
