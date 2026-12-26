@@ -174,20 +174,16 @@ function editorSchema(hass, config) {
         },
       ],
     },
-    ...(kiosk
-      ? [
-          {
-            name: "bulletin_section",
-            type: "expandable",
-            flatten: true,
-            title: t(hass, "section_bulletin"),
-            schema: [
-              { name: "bulletin", selector: { entity: {} } },
-              { name: "bulletin_attribute", selector: { attribute: {} }, context: { filter_entity: "bulletin" } },
-            ],
-          },
-        ]
-      : []),
+    {
+      name: "bulletin_section",
+      type: "expandable",
+      flatten: true,
+      title: t(hass, "section_bulletin"),
+      schema: [
+        { name: "bulletin", selector: { entity: {} } },
+        { name: "bulletin_attribute", selector: { attribute: {} }, context: { filter_entity: "bulletin" } },
+      ],
+    },
     ...(showExtras
       ? [
           {

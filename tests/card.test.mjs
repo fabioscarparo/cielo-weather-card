@@ -447,13 +447,13 @@ test("the editor offers extra entities only for the wall panel with bottom weath
   assert.deepEqual([kiosk.schema[1].name, kiosk.schema[1].title], ["sensor.a", "Living room"]);
 });
 
-// Weather bulletin on the wall panel
+// Weather bulletin
 
 test("the bulletin shows the state or an attribute, and hides without text", () => {
   const { card } = setup();
   card._build = () => {};
   const row = (config, so) => {
-    card.setConfig({ entity: "weather.home", layout: "kiosk", bulletin: "sensor.report", ...config });
+    card.setConfig({ entity: "weather.home", bulletin: "sensor.report", ...config });
     card._hass = { language: "en", states: so ? { "sensor.report": { attributes: {}, ...so } } : {} };
     card._renderBulletin();
     const el = card._els.bulletin;
@@ -468,8 +468,10 @@ test("the bulletin shows the state or an attribute, and hides without text", () 
   for (const state of ["", "unknown", "unavailable"]) assert.equal(row({}, { state }), null);
   assert.equal(row({}, null), null, "nor an entity that does not exist");
   assert.equal(row({ bulletin: undefined }, long), null);
-  assert.equal(row({ layout: "card" }, { state: "Rain" }), null, "cards have no row for it");
-  assert.equal(row({ weather_position: "top" }, { state: "Rain" }), "Rain");
+  assert.equal(row({ layout: "kiosk", weather_position: "top" }, { state: "Rain" }), "Rain");
+
+  const size = (config) => (card.setConfig({ entity: "weather.home", ...config }), card.getCardSize());
+  assert.equal(size({ bulletin: "sensor.report" }), size({}) + 1, "the row counts in the height of a card");
 });
 
 test("a new bulletin redraws only its row, and a tap opens its entity", () => {
@@ -495,11 +497,11 @@ test("a new bulletin redraws only its row, and a tap opens its entity", () => {
   assert.deepEqual(opened, ["sensor.report"]);
 });
 
-test("the editor offers the bulletin only for the wall panel", () => {
+test("the editor offers the bulletin for the card and the wall panel", () => {
   const { ctx } = setup();
   const section = (config) => plain(ctx.editorSchema({ language: "en", states: {} }, config)).find((s) => s.name === "bulletin_section");
-  assert.equal(section({}), undefined);
-  const { flatten, schema } = section({ layout: "kiosk", weather_position: "top" });
+  const { flatten, schema } = section({});
+  assert.deepEqual(section({ layout: "kiosk", weather_position: "top" }), section({}));
   assert.equal(flatten, true);
   assert.deepEqual(schema.map((f) => f.name), ["bulletin", "bulletin_attribute"]);
   assert.deepEqual(schema[1].context, { filter_entity: "bulletin" });

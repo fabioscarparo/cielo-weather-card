@@ -6626,6 +6626,18 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
 .cv { display: flex; align-items: center; gap: 3px; font-size: var(--ha-font-size-s, 12px); font-weight: var(--ha-font-weight-medium, 500); line-height: 1.2; color: var(--primary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .arrow { width: 12px; height: 12px; fill: var(--primary-text-color); transition: transform 300ms ease; }
 
+/* Weather bulletin, between the sky and the forecast. A full state, 255 characters, fits on a phone. */
+.bulletin {
+  display: flex; align-items: flex-start; gap: var(--ha-space-3, 12px); box-sizing: border-box; width: 100%;
+  padding: var(--ha-space-3, 12px) var(--ha-space-4, 16px) var(--ha-space-1, 4px);
+  color: var(--primary-text-color); font-size: var(--ha-font-size-m, 14px); line-height: 1.4; text-align: start;
+}
+.bulletin:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -3px; }
+/* As tall as a line, so the icon is centered on the first one. */
+.bulletin .mi { width: 20px; height: 1.4em; }
+.bulletin span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+.wrap:not(.kiosk).bulletin-last .bulletin { padding-bottom: var(--ha-space-3, 12px); }
+
 /* Hourly forecast graph */
 .hourly { padding-top: var(--ha-space-2, 8px); }
 .graph { position: relative; touch-action: pan-y; cursor: crosshair; outline: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: var(--ha-border-radius-lg, 12px); }
@@ -6954,15 +6966,9 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
   --cw-day-inset: var(--ha-space-4, 16px);
 }
 /* The bulletin reads on the same surface as the forecast, above it, so the sky stays free. */
-.bulletin { display: none; }
-.kiosk .bulletin {
-  display: flex; align-items: center; gap: var(--ha-space-3, 12px); box-sizing: border-box; width: 100%; margin: 0;
-  padding: var(--ha-space-3, 12px) 20px; border: 0; font: inherit; color: var(--primary-text-color); text-align: start; cursor: pointer;
-  font-size: clamp(14px, 1.4vw, 19px); font-size: clamp(14px, 1.4cqw, 19px); line-height: 1.4;
-}
-.bulletin:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -3px; }
-.bulletin .mi { flex: none; width: 22px; height: 22px; stroke: var(--secondary-text-color); }
-.bulletin span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+.kiosk .bulletin { padding: var(--ha-space-3, 12px) 20px; font-size: clamp(14px, 1.4vw, 19px); font-size: clamp(14px, 1.4cqw, 19px); }
+.kiosk .bulletin .mi { width: 22px; }
+.kiosk .bulletin span { -webkit-line-clamp: 3; }
 .kiosk.compact .bulletin span { -webkit-line-clamp: 2; }
 /* A tall tablet has sky to spare for a longer report. */
 @container (min-width: 641px) {
@@ -7076,7 +7082,7 @@ button { font: inherit; color: inherit; background: none; border: none; margin: 
 .alert { position: relative; margin: var(--ha-space-4, 16px); padding: var(--ha-space-3, 12px); border-radius: var(--ha-border-radius-lg, 12px); overflow: hidden; --alert-color: var(--warning-color, #ffa600); }
 .alert::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--alert-color); opacity: 0.12; }
 .alert span { position: relative; }
-.wrap.missing .hero, .wrap.missing .metrics, .wrap.missing .hourly, .wrap.missing .daily { display: none !important; }
+.wrap.missing .hero, .wrap.missing .metrics, .wrap.missing .bulletin, .wrap.missing .hourly, .wrap.missing .daily { display: none !important; }
 
 @container (max-width: 420px) {
   .metrics { gap: 6px; padding: 0 var(--ha-space-3, 12px); }
@@ -7333,7 +7339,7 @@ class CieloWeatherCard extends HTMLElement {
     this._sensorIds = Object.values(sensors);
     this._extras = merged.layout === "kiosk" && merged.weather_position !== "top" ? normalizeExtras(merged.extra_entities) : [];
     const id = (v) => (typeof v === "string" ? v.trim() : "");
-    this._bulletin = merged.layout === "kiosk" && id(merged.bulletin) ? { entity: id(merged.bulletin), attribute: id(merged.bulletin_attribute) } : null;
+    this._bulletin = id(merged.bulletin) ? { entity: id(merged.bulletin), attribute: id(merged.bulletin_attribute) } : null;
     merged.tap_action =
       config.tap_action && typeof config.tap_action === "object" && typeof config.tap_action.action === "string" && config.tap_action.action.trim()
         ? { ...config.tap_action, action: config.tap_action.action.trim() }
@@ -7386,7 +7392,7 @@ class CieloWeatherCard extends HTMLElement {
   getCardSize() {
     const c = this._config || DEFAULTS;
     if (c.layout === "kiosk") return 12;
-    return Math.round((Number(c.sky_height) || 220) / 50) + (c.show_hourly ? 3 : 0) + (c.show_daily ? 3 : 0);
+    return Math.round((Number(c.sky_height) || 220) / 50) + (c.show_hourly ? 3 : 0) + (c.show_daily ? 3 : 0) + (this._bulletin ? 1 : 0);
   }
 
   getGridOptions() {
@@ -7605,6 +7611,7 @@ class CieloWeatherCard extends HTMLElement {
     this._els.metrics.hidden = !c.show_metrics;
     this._els.hourly.hidden = !c.show_hourly;
     this._els.daily.hidden = !c.show_daily;
+    this._els.wrap.classList.toggle("bulletin-last", !c.show_hourly && !c.show_daily);
     this._syncStill();
     if (this._renderer && this._qualityName() === "cinema" && !this._renderer.gl2 && !this._renderer.software) {
       // Canvas elements cannot switch from WebGL 1 to WebGL 2 in place; replace the canvas to upgrade.
@@ -9665,20 +9672,16 @@ function editorSchema(hass, config) {
         },
       ],
     },
-    ...(kiosk
-      ? [
-          {
-            name: "bulletin_section",
-            type: "expandable",
-            flatten: true,
-            title: t(hass, "section_bulletin"),
-            schema: [
-              { name: "bulletin", selector: { entity: {} } },
-              { name: "bulletin_attribute", selector: { attribute: {} }, context: { filter_entity: "bulletin" } },
-            ],
-          },
-        ]
-      : []),
+    {
+      name: "bulletin_section",
+      type: "expandable",
+      flatten: true,
+      title: t(hass, "section_bulletin"),
+      schema: [
+        { name: "bulletin", selector: { entity: {} } },
+        { name: "bulletin_attribute", selector: { attribute: {} }, context: { filter_entity: "bulletin" } },
+      ],
+    },
     ...(showExtras
       ? [
           {
