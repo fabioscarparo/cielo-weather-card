@@ -4,9 +4,10 @@
 // reduced-resolution volumetric cloud pass in an RGBA16F history buffer before compositing.
 
 const QUALITY = {
-  lite: { scale: 0.25, steps: 12, light: 1, fps: 15 },
-  low: { scale: 0.34, steps: 16, light: 2, fps: 24 },
-  medium: { scale: 0.5, steps: 26, light: 3, fps: 30 },
+  // soft: draw the clouds in a pass of their own and smooth out the grain of so few steps.
+  lite: { scale: 0.25, steps: 12, light: 1, fps: 15, soft: true },
+  low: { scale: 0.34, steps: 16, light: 2, fps: 24, soft: true },
+  medium: { scale: 0.5, steps: 26, light: 3, fps: 30, soft: true },
   high: { scale: 0.72, steps: 40, light: 4, fps: 60 },
   // cloud: cloud pass pixels per CSS pixel, whatever the screen density, up to maxCloudPx.
   cinema: { scale: 1, steps: 48, light: 5, fps: 30, dpr: 1.5, cloud: 0.75, maxCloudPx: 520000 },
@@ -100,6 +101,8 @@ class SkyRenderer {
     this.cinemaOK = this.gl2 && !this.software && !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
     this.program = null;
     this.cloud = null;
+    this.soft = null;
+    this.softTex = this.softFbo = null;
     this.shapeTex = this.detailTex = null;
     this.fbo = null;
     this.hist = null;
@@ -158,7 +161,9 @@ class SkyRenderer {
     let defines = `#define STEPS ${q.steps}\n#define LSTEPS ${q.light}\n`;
     if (q.cloud) defines += "#define CLOUD_TEX\n#define SHAFT_STEPS 16\n";
     if (q.epic) defines += "#define EPIC\n";
-    const main = this._program(SKY_VERT, defines + SKY_FRAG);
+    // Without the extra pass the clouds are drawn inline, as in the high tier.
+    const soft = q.soft && !this.softOff ? this._program(SKY_VERT, `${defines}#define CLOUD_ONLY\n${SKY_FRAG}`) : null;
+    const main = this._program(SKY_VERT, defines + (soft ? "#define CLOUD_SOFT\n" : "") + SKY_FRAG);
     let cloud = null;
     if (main && q.cloud) {
       cloud = this._program(SKY_VERT3, `#version 300 es\n${defines}${CLOUD_HEAD}${SKY_COMMON}${CLOUD_PASS}`);
@@ -173,16 +178,25 @@ class SkyRenderer {
       }
     }
     if (!main) {
+      if (soft) {
+        gl.deleteProgram(soft.prog);
+        this.softOff = true;
+        this._compile(name);
+        return;
+      }
       this.failed = true;
       return;
     }
     if (this.program) gl.deleteProgram(this.program);
     if (this.cloud) gl.deleteProgram(this.cloud.prog);
+    if (this.soft) gl.deleteProgram(this.soft.prog);
     this.program = main.prog;
     this.u = main.u;
     this.cloud = cloud;
+    this.soft = soft;
     this._reset = true;
     if (!cloud) this._dropHistory();
+    if (!soft) this._dropSoft();
   }
 
   _program(vsSrc, fsSrc) {
@@ -329,6 +343,15 @@ class SkyRenderer {
     this.histW = this.histH = 0;
   }
 
+  _dropSoft() {
+    const gl = this.gl;
+    if (!gl) return;
+    if (this.softTex) gl.deleteTexture(this.softTex);
+    if (this.softFbo) gl.deleteFramebuffer(this.softFbo);
+    this.softTex = this.softFbo = null;
+    this.softW = this.softH = 0;
+  }
+
   resize(cssW, cssH) {
     if (this.failed) return false;
     const q = QUALITY[this.quality] || QUALITY.medium;
@@ -456,6 +479,48 @@ class SkyRenderer {
     this._prevSky = { cover: s.cover, dark: s.dark, sunAlt: Math.asin(clamp(s.sunDir[1], -1, 1)) };
   }
 
+  // Cloud pass of the lite, low and medium tiers, at canvas resolution in an RGBA8 texture.
+  // Returns false when the device cannot render to it, after switching to inline clouds.
+  _drawSoft(s, v, w, h) {
+    const gl = this.gl;
+    gl.activeTexture(gl.TEXTURE3);
+    if (!this.softTex || this.softW !== w || this.softH !== h) {
+      this._dropSoft();
+      this.softTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.softTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.softFbo = gl.createFramebuffer();
+      this.softW = w;
+      this.softH = h;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.softFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.softTex, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        if (!gl.isContextLost()) {
+          this.softOff = true;
+          this._compile(this.quality);
+        }
+        return false;
+      }
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.softFbo);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(this.soft.prog);
+    this._bindQuad();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    if (this.soft.u.uNoise) gl.uniform1i(this.soft.u.uNoise, 0);
+    this._uniforms(this.soft.u, s, v, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return true;
+  }
+
   // Uploads smoothed sky state `s` and per-frame view/animation state `v`, then renders.
   draw(s, v) {
     const gl = this.gl;
@@ -466,6 +531,7 @@ class SkyRenderer {
     if (this.cloud && this._drawClouds(s, v, w, h) === false) {
       if (this.failed || !this.program) return false;
     }
+    if (this.soft && !this._drawSoft(s, v, w, h) && (this.failed || gl.isContextLost())) return false;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
     gl.useProgram(this.program);
@@ -474,9 +540,9 @@ class SkyRenderer {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
     if (u.uNoise) gl.uniform1i(u.uNoise, 0);
-    if (this.cloud && u.uClouds) {
+    if (u.uClouds) {
       gl.activeTexture(gl.TEXTURE3);
-      gl.bindTexture(gl.TEXTURE_2D, this.hist[this.histIdx]);
+      gl.bindTexture(gl.TEXTURE_2D, this.cloud ? this.hist[this.histIdx] : this.softTex);
       gl.uniform1i(u.uClouds, 3);
     }
     this._uniforms(u, s, v, w, h);
@@ -493,10 +559,12 @@ class SkyRenderer {
     if (gl && !gl.isContextLost()) {
       if (this.program) gl.deleteProgram(this.program);
       if (this.cloud) gl.deleteProgram(this.cloud.prog);
+      if (this.soft) gl.deleteProgram(this.soft.prog);
       if (this.texture) gl.deleteTexture(this.texture);
       if (this.shapeTex) gl.deleteTexture(this.shapeTex);
       if (this.detailTex) gl.deleteTexture(this.detailTex);
       this._dropHistory();
+      this._dropSoft();
       if (this.buffer) gl.deleteBuffer(this.buffer);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     }

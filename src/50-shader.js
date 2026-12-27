@@ -4,6 +4,9 @@
 // Raymarch sample counts (STEPS, LSTEPS) are injected as #define directives at compile time.
 // With CLOUD_TEX defined (cinema tier) the clouds come from the accumulated cloud pass in
 // 55-cinema.js instead of the inline raymarch, and light shafts are added on top.
+// The lite, low and medium tiers compile it twice: CLOUD_ONLY writes just the clouds to a
+// texture, then CLOUD_SOFT draws the sky and reads them back softened, so their few samples
+// leave no dots.
 
 const SKY_VERT = `
 attribute vec2 aPos;
@@ -229,7 +232,7 @@ vec3 moonDisc(vec3 rd) {
   return vec3(1.0, 0.96, 0.88) * (lit * tex * mix(1.3, 0.6, uNight) + 0.03) * edge;
 }
 
-#ifndef CLOUD_TEX
+#if !defined(CLOUD_TEX) && !defined(CLOUD_SOFT)
 // Volumetric clouds
 
 float cloudField(vec3 q) {
@@ -309,7 +312,28 @@ vec4 clouds(vec3 rd, float jit, float az, out float dist) {
 }
 #else
 uniform sampler2D uClouds;
+#endif
 
+#ifdef CLOUD_SOFT
+// Averages a 3x3 pixel tent with four bilinear lookups. It evens out the per-pixel jitter of a
+// short raymarch, which upscaling would otherwise turn into a visible dot pattern.
+vec4 softClouds(vec2 uv) {
+  vec2 o = 0.5 / uRes;
+  vec4 cl = texture2D(uClouds, uv + o) + texture2D(uClouds, uv - o);
+  cl += texture2D(uClouds, uv + vec2(o.x, -o.y)) + texture2D(uClouds, uv + vec2(-o.x, o.y));
+  cl *= 0.25;
+  // Undo the 8-bit encoding of the CLOUD_ONLY pass.
+  cl.rgb = cl.rgb * cl.rgb * 2.0 / uExposure;
+  return cl;
+}
+#endif
+
+// Blends distant clouds into the horizon color via exponential aerial perspective.
+vec3 cloudHaze(vec4 cl, vec3 hz, float dist) {
+  return mix(cl.rgb, hz * cl.a, (1.0 - exp(-dist * 0.035)) * 0.85);
+}
+
+#ifdef CLOUD_TEX
 // Crepuscular rays (screen-space radial light shafts). Marches from each pixel toward
 // the sun over the accumulated cloud alpha: sunlit air crossing broken cloud gaps adds
 // warm forward scatter, while completely clear or fully sealed skies stay unaffected.
@@ -430,6 +454,17 @@ void main() {
   // Interleaved gradient noise (Jimenez 2014) offsets the initial raymarch step per pixel.
   float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
 
+#ifdef CLOUD_ONLY
+  float dist;
+  vec4 cl = clouds(rd, jit, az, dist);
+  if (cl.a < 0.002) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
+  cl.rgb = cloudHaze(cl, skyColor(normalize(vec3(rd.x, 0.03, rd.z)), 0.0), dist);
+  // Exposure and a square root keep dark night clouds smooth in an 8-bit texture.
+  gl_FragColor = vec4(sqrt(clamp(cl.rgb * uExposure * 0.5, 0.0, 1.0)), cl.a);
+#else
 #ifdef EPIC
   // Sky and clouds come from the engine canvas underneath; start from a transparent layer.
   vec3 col = vec3(0.0);
@@ -464,10 +499,13 @@ void main() {
   col = col * (1.0 - cl.a) + cl.rgb;
   col += shafts(uv, rd, jit, cl.a, hh);
 #else
+#ifdef CLOUD_SOFT
+  vec4 cl = softClouds(uv);
+#else
   float dist;
   vec4 cl = clouds(rd, jit, az, dist);
-  // Blend distant clouds into the horizon color via exponential aerial perspective.
-  cl.rgb = mix(cl.rgb, hz * cl.a, (1.0 - exp(-dist * 0.035)) * 0.85);
+  cl.rgb = cloudHaze(cl, hz, dist);
+#endif
   col = col * (1.0 - cl.a) + cl.rgb;
 #endif
 #endif
@@ -556,6 +594,7 @@ void main() {
   col = pow(col, vec3(1.0 / 2.2));
   col += (hash12(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
+#endif
 #endif
 }
 `;
