@@ -694,7 +694,6 @@ const controls = {
 
 copyButton($("copy-top"), () => yamlText("kiosk"));
 copyButton($("copy-yaml"), () => yamlText(state.yamlKind));
-copyButton($("copy-repo"), () => "https://github.com/fabioscarparo/cielo-weather-card");
 
 $("theme").addEventListener("click", () => {
   themePref = THEMES[(THEMES.indexOf(themePref) + 1) % THEMES.length];

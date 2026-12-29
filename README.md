@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/fabioscarparo/cielo-weather-card/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fabioscarparo/cielo-weather-card?label=Release&color=3A72C3"></a>
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=cielo-weather-card&category=plugin"><img alt="HACS Custom" src="https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=cielo-weather-card&category=plugin"><img alt="HACS Default" src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
   <a href="https://www.home-assistant.io/"><img alt="Home Assistant 2024.1+" src="https://img.shields.io/badge/Home_Assistant-2024.1%2B-18BCF2?logo=homeassistant&logoColor=fff"></a>
   <a href="https://developer.mozilla.org/docs/Web/API/WebGL_API"><img alt="WebGL" src="https://img.shields.io/badge/WebGL-990000?logo=webgl&logoColor=fff"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-333"></a>
@@ -61,7 +61,7 @@ Below the horizon sit frosted weather metrics, a smooth temperature curve, and a
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=cielo-weather-card&category=plugin)
 
-1. Click the badge above, or open **HACS**, select **Custom repositories** from the top-right menu, and add `https://github.com/fabioscarparo/cielo-weather-card` with category **Dashboard**.
+1. Click the badge above, or open **HACS** and search for **Cielo Weather Card**.
 2. Download **Cielo Weather Card** and reload your browser.
 3. Add **Cielo Weather Card** from the visual dashboard card picker, or paste the minimal YAML:
 
